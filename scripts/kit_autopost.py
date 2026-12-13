@@ -78,13 +78,13 @@ def main():
     ap.add_argument("--state", required=True); ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
+    c = None if a.check else load_config(a.config)
     page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
     if not (page and token):
         sys.exit("The FB_PAGE_ID and FB_PAGE_TOKEN secrets aren't set: see step 5 of the setup page.")
     if a.check:
         me = graph(page, token, {"fields": "name,id"})
         print(f"Token OK. Page: {me['name']} ({me['id']})"); return
-    c = load_config(a.config)
     kits = pathlib.Path(a.kits); kd = kits / f"Kit_{c['kit']}"
     state = pathlib.Path(a.state); state.parent.mkdir(parents=True, exist_ok=True)
     done = json.loads(state.read_text()) if state.exists() and state.read_text().strip() else {}
