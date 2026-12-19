@@ -29,6 +29,7 @@
  button.ghost{background:#e6edf8;color:var(--navy)}
  .out{margin-top:.9rem}
  .page{border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem;margin:.6rem 0}
+ .shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:.6rem 0}
  .err{color:var(--red);font-weight:600}
  footer{color:#5a6680;font-size:.9rem;text-align:center;margin-top:2rem}
  @media (max-width:560px){.row{grid-template-columns:1fr}}
@@ -67,7 +68,11 @@
  <p>Facebook only lets software post to a Page through an "app". Yours is private to your branch; nobody else ever sees or uses it.</p>
  <ol>
   <li>Go to <a href="https://developers.facebook.com/apps">developers.facebook.com/apps</a>, log in with the Facebook account that's an admin of your Page, and accept the developer terms if asked.</li>
-  <li>Click <b>Create app</b>. Name it something like <i>Restore Britain Yourtown posting</i>. When asked what it's for, choose the option to <b>manage everything on your Page</b>. Skip anything about connecting a business portfolio.</li>
+  <li>Click <b>Create app</b>. Name it something like <i>Restore Britain Yourtown posting</i>, check the contact email and click <b>Next</b>.</li>
+  <li>On <b>Use cases</b>, choose <b>Content management</b> on the left, tick <b>Manage everything on your Page</b> (and nothing else), then click <b>Next</b>.
+   <img class="shot" src="img/app-use-case.png" width="1011" height="682" alt="The Create an app screen: Content management is selected on the left, and Manage everything on your Page is ticked at the bottom of the list."></li>
+  <li>On <b>Business</b>, choose <b>I don't want to connect a business portfolio yet</b>. Keep clicking <b>Next</b>, then click <b>Create app</b>.</li>
+  <li><b>Add the posting permissions.</b> In the app, open <b>Use cases</b> and click <b>Customize</b> next to "Manage everything on your Page". In the list of permissions, click <b>Add</b> next to <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. Leave the ones already there (<code>pages_show_list</code> and <code>business_management</code>) as they are.</li>
   <li>In the app, open <b>App settings &rarr; Basic</b>:
    <ul>
     <li><b>Privacy Policy URL</b>: paste <code id="privurl"></code></li>
@@ -86,7 +91,7 @@
  <ol>
   <li>Open the <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>.</li>
   <li>On the right, choose your app under <b>Meta App</b>, and <b>User Token</b> under "User or Page".</li>
-  <li>Under <b>Permissions</b>, add <code>pages_show_list</code>, <code>pages_manage_posts</code> and <code>pages_read_engagement</code>.</li>
+  <li>Under <b>Permissions</b>, add <code>pages_show_list</code>, <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. If one isn't in the list, go back and add it to the app in step 3.</li>
   <li>Click <b>Generate Access Token</b>, approve the pop-up, and tick your branch's Page when asked.</li>
   <li>Copy the long token that appears, and paste it below with your App ID and App secret.</li>
  </ol>
