@@ -9,6 +9,14 @@ is ever posted twice. Facebook's rate limit just pauses it: the next run carries
   python3 kit_autopost.py --kits <rb-kits>/kits --config config.json --state state/scheduled.json --days 14
   ... --dry-run    show what would be scheduled, change nothing
   ... --check      test the token and show the Page name
+  ... --post-now ID  publish images/ID.png with captions/ID.txt from the branch repo straight away, once
+
+Optional extras in a branch's own repo, beside config.json (without them it posts the plain kit):
+  images/ID.png    the branch's own version of a graphic, used instead of the kit's. It must carry the
+                   imprint: set "imprint_on_images": true in config.json to leave it out of those captions
+  captions/ID.txt  the branch's own caption, used as it is
+  extra.csv        the branch's own posts: date,time,post_id (each needs an image and a caption as above)
+  "swaps" in config.json: {"2026-12-23 midday": "P18-17"} puts a different post in a kit slot
 
 Credentials (GitHub secrets, never in the repo): FB_PAGE_ID, FB_PAGE_TOKEN.
 """
@@ -58,18 +66,50 @@ def load_config(path):
     return c
 
 
-def caption(text, c):
+def caption(text, c, imprint=True):
     tag = (c.get("hashtag") or "").strip()
     if tag and not tag.startswith("#"): tag = "#" + tag
     text = text.replace("#YOURTOWN ", f"{tag} " if tag else "").replace("#YOURTOWN", tag)
     lines = [ln for ln in text.rstrip().split("\n")]
-    lines = [c["imprint"].strip() if ln.startswith("[Promoted by") else ln for ln in lines]
+    lines = [c["imprint"].strip() if ln.startswith("[Promoted by") else ln for ln in lines
+             if imprint or not ln.startswith("[Promoted by")]
     local = (c.get("local_line") or "").strip()
-    out = "\n".join(lines)
+    out = "\n".join(lines).rstrip()
     if local:
         out = out.replace("\n\n", f"\n\n{local}\n\n", 1)
     assert "YOURTOWN" not in out and "[Promoted" not in out
     return out
+
+
+def upload(page, token, img, text, when=None):
+    fields = {"caption": text}
+    if when: fields.update(published="false", scheduled_publish_time=str(int(when.timestamp())))
+    return graph(f"{page}/photos", token, fields, files={"source": (img.name, img.read_bytes())})
+
+
+def slots(c, kits, kd, own, times):
+    """Every post as (key, day, time, post id, image, caption), kit and branch extras together, in date order."""
+    out, swaps = [], c.get("swaps", {})
+    for r in csv.DictReader(open(kd / "calendar.csv", encoding="utf-8")):
+        if r["slot"] == "evening" and c.get("evenings") is False:
+            continue
+        key = f"{r['date']} {r['slot']}"
+        pid = swaps.get(key, r["post_id"])
+        mine = own / "images" / f"{pid}.png"
+        img = mine if mine.exists() else kits / "Images" / f"{pid}.png"
+        cap = own / "captions" / f"{pid}.txt"
+        if cap.exists():
+            text = cap.read_text(encoding="utf-8").strip()
+        else:
+            on_image = mine.exists() and c.get("imprint_on_images") is True
+            text = caption((kd / "captions" / f"{pid}.txt").read_text(encoding="utf-8"), c, imprint=not on_image)
+        out.append((key, r["date"], times[r["slot"]], pid, img, text))
+    if (own / "extra.csv").exists():
+        for r in csv.DictReader(open(own / "extra.csv", encoding="utf-8")):
+            pid = r["post_id"]
+            out.append((f"{r['date']} {r['time']}", r["date"], r["time"], pid, own / "images" / f"{pid}.png",
+                        (own / "captions" / f"{pid}.txt").read_text(encoding="utf-8").strip()))
+    return sorted(out, key=lambda x: (x[1], x[2]))
 
 
 def main():
@@ -77,17 +117,30 @@ def main():
     ap.add_argument("--kits", required=True); ap.add_argument("--config", required=True)
     ap.add_argument("--state", required=True); ap.add_argument("--days", type=int, default=14)
     ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--check", action="store_true")
+    ap.add_argument("--post-now", default="")
     a = ap.parse_args()
-    c = None if a.check else load_config(a.config)
+    c = None if a.check or a.post_now else load_config(a.config)
     page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
     if not (page and token):
         sys.exit("The FB_PAGE_ID and FB_PAGE_TOKEN secrets aren't set: see step 5 of the setup page.")
     if a.check:
         me = graph(page, token, {"fields": "name,id"})
         print(f"Token OK. Page: {me['name']} ({me['id']})"); return
-    kits = pathlib.Path(a.kits); kd = kits / f"Kit_{c['kit']}"
+    own = pathlib.Path(a.config).resolve().parent
     state = pathlib.Path(a.state); state.parent.mkdir(parents=True, exist_ok=True)
     done = json.loads(state.read_text()) if state.exists() and state.read_text().strip() else {}
+    if a.post_now:
+        key = f"now {a.post_now}"
+        if key in done:
+            sys.exit(f"{a.post_now} has already been posted ({done[key]['at']}). Nothing posted.")
+        img, text = own / "images" / f"{a.post_now}.png", (own / "captions" / f"{a.post_now}.txt").read_text(encoding="utf-8").strip()
+        if a.dry_run:
+            print(text); return
+        res = upload(page, token, img, text)
+        done[key] = {"post_id": a.post_now, "fb_id": res.get("post_id") or res.get("id"), "at": dt.datetime.now(LONDON).isoformat()}
+        state.write_text(json.dumps(done, indent=1))
+        print(f"posted {a.post_now}: https://www.facebook.com/{done[key]['fb_id']}"); return
+    kits = pathlib.Path(a.kits); kd = kits / f"Kit_{c['kit']}"
     today = dt.datetime.now(LONDON).date()
     start = max(today, dt.date.fromisoformat(c["start_date"])) if c.get("start_date") else today
     end = today + dt.timedelta(days=a.days)
@@ -95,25 +148,16 @@ def main():
     times = {"midday": c["midday_time"], "evening": c["evening_time"]}
     soon = dt.datetime.now(LONDON) + dt.timedelta(minutes=15)
     n = 0
-    for r in csv.DictReader(open(kd / "calendar.csv", encoding="utf-8")):
-        day = dt.date.fromisoformat(r["date"])
-        if not (start <= day <= end) or r["date"] in skip_dates or r["post_id"] in skip_posts:
+    for key, date, at, pid, img, text in slots(c, kits, kd, own, times):
+        if not (start <= dt.date.fromisoformat(date) <= end) or date in skip_dates or pid in skip_posts:
             continue
-        if r["slot"] == "evening" and c.get("evenings") is False:
-            continue
-        key = f"{r['date']} {r['slot']}"
-        when = dt.datetime.fromisoformat(f"{r['date']} {times[r['slot']]}").replace(tzinfo=LONDON)
+        when = dt.datetime.fromisoformat(f"{date} {at}").replace(tzinfo=LONDON)
         if key in done or when < soon:
             continue
-        pid = r["post_id"]
-        text = caption((kd / "captions" / f"{pid}.txt").read_text(encoding="utf-8"), c)
-        img = kits / "Images" / f"{pid}.png"
         if a.dry_run:
             print(f"would schedule {when:%a %d %b %H:%M} {pid}\n    " + text.replace("\n", "\n    ") + "\n"); n += 1; continue
         try:
-            res = graph(f"{page}/photos", token, {"caption": text, "published": "false",
-                                                 "scheduled_publish_time": str(int(when.timestamp()))},
-                        files={"source": (img.name, img.read_bytes())})
+            res = upload(page, token, img, text, when)
         except RuntimeError as e:
             print(f"Facebook refused {key} {pid}: {e}")
             if "code 4)" in str(e) or "code 32)" in str(e) or "code 368)" in str(e):
