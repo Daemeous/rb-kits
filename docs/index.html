@@ -30,6 +30,7 @@
  .out{margin-top:.9rem}
  .page{border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem;margin:.6rem 0}
  .shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:.6rem 0}
+ .shot.narrow{max-width:420px}
  .err{color:var(--red);font-weight:600}
  footer{color:#5a6680;font-size:.9rem;text-align:center;margin-top:2rem}
  @media (max-width:560px){.row{grid-template-columns:1fr}}
@@ -72,7 +73,10 @@
   <li>On <b>Use cases</b>, choose <b>Content management</b> on the left, tick <b>Manage everything on your Page</b> (and nothing else), then click <b>Next</b>.
    <img class="shot" src="img/app-use-case.png" width="1011" height="682" alt="The Create an app screen: Content management is selected on the left, and Manage everything on your Page is ticked at the bottom of the list."></li>
   <li>On <b>Business</b>, choose <b>I don't want to connect a business portfolio yet</b>. Keep clicking <b>Next</b>, then click <b>Create app</b>.</li>
-  <li><b>Add the posting permissions.</b> In the app, open <b>Use cases</b> and click <b>Customize</b> next to "Manage everything on your Page". In the list of permissions, click <b>Add</b> next to <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. Leave the ones already there (<code>pages_show_list</code> and <code>business_management</code>) as they are.</li>
+  <li><b>Add the posting permissions.</b> In the app, open <b>Use cases</b> and click <b>Customise</b> next to "Manage everything on your Page".
+   <img class="shot" src="img/app-customise.png" width="1750" height="338" alt="The Use cases page of the app, with the Customise button on the right.">
+   In the list of permissions, click <b>Add</b> next to <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. Each should then say "Ready for testing". Leave the others as they are.
+   <img class="shot" src="img/app-permissions.png" width="1190" height="235" alt="pages_manage_posts and pages_read_engagement, both showing Ready for testing."></li>
   <li>In the app, open <b>App settings &rarr; Basic</b>:
    <ul>
     <li><b>Privacy Policy URL</b>: paste <code id="privurl"></code></li>
@@ -91,8 +95,10 @@
  <ol>
   <li>Open the <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>.</li>
   <li>On the right, choose your app under <b>Meta App</b>, and <b>User Token</b> under "User or Page".</li>
-  <li>Under <b>Permissions</b>, add <code>pages_show_list</code>, <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. If one isn't in the list, go back and add it to the app in step 3.</li>
-  <li>Click <b>Generate Access Token</b>, approve the pop-up, and tick your branch's Page when asked.</li>
+  <li>Under <b>Permissions</b>, open <b>Add a Permission</b> and tick <code>pages_show_list</code>, <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. If one isn't in the list, go back and add it to the app in step 3.
+   <img class="shot narrow" src="img/explorer-permissions.png" width="596" height="700" alt="The right-hand panel of the Graph API Explorer, with the three pages permissions ticked."></li>
+  <li>Click <b>Generate Access Token</b> and approve the pop-up. When asked which Pages, choose <b>Opt in to current Pages only</b>, tick <b>only your branch's Page</b>, and click <b>Continue</b>.
+   <img class="shot narrow" src="img/choose-page.png" width="511" height="337" alt="Choosing Pages: Opt in to current Pages only is selected and just the branch Page is ticked."></li>
   <li>Copy the long token that appears, and paste it below with your App ID and App secret.</li>
  </ol>
  <div class="tip">This tool runs entirely in your browser and talks only to Facebook. Nothing you type is sent to us or saved anywhere. The temporary token expires within hours; the Page key it gives you doesn't expire.</div>
@@ -110,8 +116,8 @@
  <h2><span class="n">5</span>Store the key safely in your GitHub copy</h2>
  <ol>
   <li>In your repository on GitHub, open <b>Settings &rarr; Secrets and variables &rarr; Actions</b>.</li>
-  <li>Click <b>New repository secret</b>. Name: <code>FB_PAGE_ID</code>. Secret: your Page ID from step 4. Save.</li>
-  <li>Click it again. Name: <code>FB_PAGE_TOKEN</code>. Secret: the Page key from step 4. Save.</li>
+  <li>Click <b>New repository secret</b>. Name: <code>FB_PAGE_ID</code>. Secret: your Page ID from step 4. Click <b>Add secret</b>.</li>
+  <li>Click it again. Name: <code>FB_PAGE_TOKEN</code>. Secret: the Page key from step 4. Click <b>Add secret</b>.</li>
  </ol>
  <p>Secrets are encrypted: even you can't read them back afterwards, only replace them. Never paste the key anywhere else.</p>
 </section>
