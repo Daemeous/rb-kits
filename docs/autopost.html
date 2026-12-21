@@ -101,8 +101,8 @@
   <div><label for="kit">Your kit</label><select id="kit"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
   <div><label for="tag">Local hashtag <small>(without #)</small></label><input id="tag" placeholder="Stafford"></div>
  </div>
- <label for="branch">Branch name <small>(as it appears in your imprint)</small></label><input id="branch" placeholder="Restore Britain Yourtown">
- <label for="addr">Imprint address <small>(the promoter's address you're allowed to use; check with your branch organiser)</small></label><input id="addr" placeholder="Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL">
+ <label for="branch">Branch name <small>(just the town is fine: we add "Restore Britain")</small></label><input id="branch" placeholder="Restore Britain Yourtown">
+ <p class="hint">Your imprint will be: <b id="impprev"></b><br>Every Restore Britain branch uses this wording with the party's address.</p>
  <label for="local">A local line for every post <small>(optional, e.g. "Restore Britain Yourtown: standing in every ward in May.")</small></label><input id="local">
  <div class="row">
   <div><label for="mid">Daily post time</label><input id="mid" value="12:15"></div>
@@ -153,7 +153,6 @@ const esc = RB.esc, copyBtn = RB.copyBtn;
   const b = RB.load(); if (!b) return;
   const set = (id, v) => { if (v !== undefined && v !== null && v !== "") $(id).value = v; };
   set("kit", b.kit || b.kit_wanted); set("tag", b.hashtag); set("branch", b.branch);
-  set("addr", b.imprint_choice === "own" ? b.own_address : RB.HQ_ADDRESS);
   set("local", b.local_line); set("mid", b.midday); set("eve", b.evening);
   set("start", b.start); set("evenings", b.evenings); set("sd", b.skip_dates);
   $("prefilled").hidden = false;
@@ -181,15 +180,17 @@ $("getkey").onclick = async () => {
     $("secret").value=""; $("utok").value="";
   }catch(e){ out.innerHTML='<p class="err">Facebook said: '+esc(e.message)+'</p><p>Check the App ID and secret, and generate a fresh token (they expire after about an hour).</p>'; }
 };
+const showImp = () => $("impprev").textContent = RB.imprint($("branch").value);
+$("branch").addEventListener("input", showImp); showImp();
 $("mkcfg").onclick = () => {
-  const out=$("cfgout"), branch=$("branch").value.trim(), addr=$("addr").value.trim();
-  if(!branch||!addr){ out.innerHTML='<p class="err">The branch name and imprint address are required: the law requires an imprint on every post.</p>'; return; }
+  const out=$("cfgout"), branch=RB.branchName($("branch").value);
+  if(!branch){ out.innerHTML='<p class="err">The branch name is required: the law requires an imprint on every post.</p>'; return; }
   const cfg = {
     enabled: true,
     kit: Number($("kit").value),
     branch_name: branch,
     hashtag: $("tag").value.trim().replace(/^#/,""),
-    imprint: `Promoted by ${branch} of ${addr}`,
+    imprint: RB.imprint(branch),
     local_line: $("local").value.trim(),
     midday_time: $("mid").value.trim(),
     evening_time: $("eve").value.trim(),

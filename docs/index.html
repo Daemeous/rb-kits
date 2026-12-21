@@ -31,7 +31,7 @@
  <form id="form" novalidate>
   <fieldset>
    <legend>About your branch</legend>
-   <label for="branch">Branch name</label><input id="branch" name="branch" placeholder="Restore Britain Yourtown" required>
+   <label for="branch">Branch name <small>(just the town is fine: we add "Restore Britain")</small></label><input id="branch" name="branch" placeholder="Restore Britain Yourtown" required>
    <label for="area">Town or area you cover</label><input id="area" name="area" placeholder="Yourtown and the surrounding villages" required>
    <label for="organiser">Your name</label><input id="organiser" name="organiser" autocomplete="name" required>
    <div class="row">
@@ -68,10 +68,7 @@
   <fieldset>
    <legend>Your posts</legend>
    <label for="hashtag">Local hashtag <small>(without #, e.g. Halesowen)</small></label><input id="hashtag" name="hashtag">
-   <label>Imprint address <small>(the law requires every post to say who promoted it)</small></label>
-   <label class="check"><input type="radio" name="imprint_choice" value="hq" checked> <span>Use the party's address: <span id="hqaddr"></span></span></label>
-   <label class="check"><input type="radio" name="imprint_choice" value="own"> We've been given a different address</label>
-   <input id="own_address" aria-label="Your imprint address" placeholder="Your imprint address" hidden>
+   <p class="hint">Every Restore Britain branch uses the same imprint, with the party's address. You don't need to change it.</p>
    <p class="hint">Your imprint will read: <b id="imprint_preview">Promoted by …</b></p>
   </fieldset>
 
@@ -130,18 +127,9 @@
 <script>
 const $ = id => document.getElementById(id);
 const form = $("form");
-$("hqaddr").textContent = RB.HQ_ADDRESS;
 
-function imprint() {
-  const branch = $("branch").value.trim() || "Restore Britain Yourtown";
-  const own = form.querySelector('input[name="imprint_choice"]:checked').value === "own";
-  const addr = own ? ($("own_address").value.trim() || "…") : RB.HQ_ADDRESS;
-  return `Promoted by ${branch} of ${addr}`;
-}
-function refreshImprint() {
-  $("own_address").hidden = form.querySelector('input[name="imprint_choice"]:checked').value !== "own";
-  $("imprint_preview").textContent = imprint();
-}
+function imprint() { return RB.imprint($("branch").value); }
+function refreshImprint() { $("imprint_preview").textContent = imprint(); }
 form.addEventListener("input", refreshImprint);
 form.addEventListener("change", refreshImprint);
 
@@ -154,7 +142,6 @@ if (saved) {
     if (el instanceof RadioNodeList) { for (const r of el) r.checked = r.value === v; } else if (el.type !== "checkbox") el.value = v;
   }
   if (Array.isArray(saved.help)) form.querySelectorAll('input[name="help"]').forEach(c => c.checked = saved.help.includes(c.value));
-  if (saved.own_address) $("own_address").value = saved.own_address;
 }
 refreshImprint();
 
@@ -172,8 +159,7 @@ function collect() {
     d[el.name] = el.value.trim();
   }
   d.help = [...form.querySelectorAll('input[name="help"]:checked')].map(c => c.value);
-  d.imprint_choice = form.querySelector('input[name="imprint_choice"]:checked').value;
-  d.own_address = $("own_address").value.trim();
+  d.branch = RB.branchName(d.branch);
   d.imprint = imprint();
   d.hashtag = d.hashtag.replace(/^#/, "");
   return d;
@@ -183,9 +169,8 @@ form.addEventListener("submit", async ev => {
   ev.preventDefault();
   const out = $("result"), d = collect();
   if (!d.branch || !d.area || !d.organiser || !(d.email || d.phone)) {
-    out.innerHTML = '<p class="err">Please fill in the branch name, area, your name, and an email or phone number.</p>'; return;
+    out.innerHTML = '<p class="err">Please fill in your branch's town, the area, your name, and an email or phone number.</p>'; return;
   }
-  if (d.imprint_choice === "own" && !d.own_address) { out.innerHTML = '<p class="err">Please type your imprint address, or choose the party\'s address.</p>'; return; }
   if (!$("consent").checked) { out.innerHTML = '<p class="err">Please tick the box to agree to us keeping these details.</p>'; return; }
   RB.save(d);
   const btn = $("send"); btn.disabled = true; out.textContent = "Saving…";
