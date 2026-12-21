@@ -1,0 +1,121 @@
+/**
+ * Restore Britain X connect.
+ * Lets a branch with no computer connect its X account to Restore Britain Stafford's X app from a phone:
+ * the branch taps "Authorize app" on X, X sends them back here, and this finishes the sign-in at once
+ * (X's code lasts 30 seconds). The result waits here until the poster on Stafford's PC collects it
+ * (scripts/x_central.py), which then posts the branch's kit on X. Nothing posts until Stafford approves.
+ *
+ * Script properties (set by x_central.py --setup, never typed here): X_CLIENT_ID, X_CLIENT_SECRET,
+ * PULL_KEY, REDIRECT_URI. Pending connections are kept in PENDING until collected.
+ */
+const SCOPES = 'tweet.read tweet.write users.read media offline.access';
+const P = PropertiesService.getScriptProperties();
+
+function page_(title, body) {
+  return HtmlService.createHtmlOutput(
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<div style="font:17px/1.5 system-ui,sans-serif;max-width:32rem;margin:2rem auto;padding:0 1rem;color:#14213d">' +
+    '<h2 style="color:#0b2a5b">' + title + '</h2>' + body + '</div>')
+    .setTitle('Restore Britain: connect X').addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function esc_(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function cleanBranch_(s) {
+  return String(s || '').replace(/^\s*restore\s+(britain\s+)?/i, '').replace(/[^A-Za-z0-9 &'.,()-]/g, '').trim().slice(0, 60);
+}
+
+function pending_() { try { return JSON.parse(P.getProperty('PENDING') || '[]'); } catch (e) { return []; } }
+
+function doGet(e) {
+  const q = (e && e.parameter) || {};
+  if (!P.getProperty('X_CLIENT_ID')) return page_('Not ready yet', '<p>This isn\'t switched on yet. Please try again later.</p>');
+  if (q.error) return page_('Not connected', '<p>X said: ' + esc_(q.error) + '. If you pressed Cancel, go back and try again.</p>');
+  if (q.code && q.state) return callback_(q.code, q.state);
+
+  const branch = cleanBranch_(q.branch);
+  if (!branch) {
+    return page_('Connect your branch\'s X account',
+      '<form method="get" action="' + esc_(P.getProperty('REDIRECT_URI')) + '" target="_top">' +
+      '<p>Which branch? (just the town, e.g. <i>Redditch</i>)</p>' +
+      '<input name="branch" required style="font-size:1.1rem;padding:.5rem;width:100%;box-sizing:border-box">' +
+      '<p><button style="font-size:1.1rem;padding:.6rem 1.2rem">Next</button></p></form>');
+  }
+  const verifier = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+  const challenge = Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, verifier)).replace(/=+$/, '');
+  const state = Utilities.getUuid().replace(/-/g, '');
+  CacheService.getScriptCache().put('st_' + state, JSON.stringify({ verifier: verifier, branch: branch }), 1800);
+  const url = 'https://x.com/i/oauth2/authorize?response_type=code' +
+    '&client_id=' + encodeURIComponent(P.getProperty('X_CLIENT_ID')) +
+    '&redirect_uri=' + encodeURIComponent(P.getProperty('REDIRECT_URI')) +
+    '&scope=' + encodeURIComponent(SCOPES) + '&state=' + state +
+    '&code_challenge=' + challenge + '&code_challenge_method=S256';
+  return page_('Connect Restore Britain ' + esc_(branch) + ' to X',
+    '<ol><li>Make sure X is signed in as the <b>branch\'s</b> X account, not your personal one.</li>' +
+    '<li>Tap the button, then tap <b>Authorize app</b> on X.</li></ol>' +
+    '<p><a href="' + esc_(url) + '" target="_top" style="display:inline-block;background:#0b2a5b;color:#fff;padding:.7rem 1.3rem;border-radius:8px;text-decoration:none;font-weight:700">Connect X</a></p>' +
+    '<p style="color:#5a6680;font-size:.9rem">This lets Restore Britain Stafford\'s posting robot post your kit on your X account. ' +
+    'You never give anyone your password, and you can remove it any time in X under Settings, Security and account access, Apps and sessions.</p>');
+}
+
+function callback_(code, state) {
+  const cache = CacheService.getScriptCache();
+  const raw = cache.get('st_' + state);
+  if (!raw) return page_('That took too long', '<p>Please go back to the link you were sent and try again.</p>');
+  cache.remove('st_' + state);
+  const st = JSON.parse(raw);
+  const res = UrlFetchApp.fetch('https://api.x.com/2/oauth2/token', {
+    method: 'post', muteHttpExceptions: true,
+    headers: { Authorization: 'Basic ' + Utilities.base64Encode(P.getProperty('X_CLIENT_ID') + ':' + P.getProperty('X_CLIENT_SECRET')) },
+    payload: { grant_type: 'authorization_code', code: code, redirect_uri: P.getProperty('REDIRECT_URI'),
+               code_verifier: st.verifier, client_id: P.getProperty('X_CLIENT_ID') }
+  });
+  if (res.getResponseCode() !== 200) {
+    console.error('token exchange ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300));
+    return page_('X didn\'t finish connecting', '<p>Please try again in a minute. If it keeps failing, tell Restore Britain Stafford.</p>');
+  }
+  const tok = JSON.parse(res.getContentText());
+  let user = {};
+  const me = UrlFetchApp.fetch('https://api.x.com/2/users/me', { headers: { Authorization: 'Bearer ' + tok.access_token }, muteHttpExceptions: true });
+  if (me.getResponseCode() === 200) user = JSON.parse(me.getContentText()).data || {};
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const list = pending_().filter(p => !(p.branch.toLowerCase() === st.branch.toLowerCase() && p.username === user.username));
+    list.push({ id: Utilities.getUuid(), branch: st.branch, username: user.username || '', name: user.name || '',
+                refresh_token: tok.refresh_token, at: new Date().toISOString() });
+    P.setProperty('PENDING', JSON.stringify(list.slice(-40)));
+  } finally { lock.releaseLock(); }
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'X connected: Restore Britain ' + st.branch + ' (@' + (user.username || '?') + ')',
+      'Restore Britain ' + st.branch + ' connected X account @' + (user.username || '?') + ' (' + (user.name || '') + ').\n\n' +
+      'It posts nothing until you approve it. On your PC:\n  python x_central.py --list\n  python x_central.py --approve <name> --kit <1-5>');
+  } catch (err) { /* the connection matters more than the email */ }
+  return page_('Connected', '<p>Restore Britain ' + esc_(st.branch) + ' is connected to X as <b>@' + esc_(user.username || '?') + '</b>.</p>' +
+    '<p>Restore Britain Stafford will check it and switch on posting. You don\'t need to do anything else. You can close this page.</p>');
+}
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doPost(e) {
+  let d; try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Bad request.' }); }
+  const key = P.getProperty('PULL_KEY');
+  if (d.action === 'info') return out_({ ok: true, configured: !!key });
+  if (d.action === 'setup') {
+    // First setup is open (done minutes after deploying); after that only the PC holding the key can change it.
+    if (key && d.old_key !== key) return out_({ ok: false, error: 'Already set up. Pass old_key to change it.' });
+    if (!d.client_id || !d.client_secret || !d.pull_key || String(d.pull_key).length < 32 || !d.redirect_uri) return out_({ ok: false, error: 'Missing fields.' });
+    P.setProperties({ X_CLIENT_ID: d.client_id, X_CLIENT_SECRET: d.client_secret, PULL_KEY: d.pull_key, REDIRECT_URI: d.redirect_uri });
+    return out_({ ok: true });
+  }
+  if (!key || d.key !== key) return out_({ ok: false, error: 'Not allowed.' });
+  if (d.action === 'pull') return out_({ ok: true, pending: pending_() });
+  if (d.action === 'ack') {
+    const ids = d.ids || [];
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { P.setProperty('PENDING', JSON.stringify(pending_().filter(p => ids.indexOf(p.id) < 0))); } finally { lock.releaseLock(); }
+    return out_({ ok: true });
+  }
+  return out_({ ok: false, error: 'Unknown action.' });
+}

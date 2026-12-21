@@ -38,7 +38,18 @@
 <span class="tag">#Yourtown</span> #RestoreBritain
 Promoted by Restore Britain <span class="town">Yourtown</span> of Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL</div>
  <p>It never puts links in X posts: X charges more than ten times as much for a post with a link. It leaves the imprint line off if your kit prints it on the picture.</p>
- <div class="tip"><b>You need:</b> the <a href="autopost.html">automatic Facebook posting</a> set up first (X uses the same GitHub copy), an X account for the branch, a bank card for X's charges, and a computer with Python on it for one step (we show you how). Allow about 40 minutes, once.</div>
+ <div class="tip"><b>You need:</b> the <a href="autopost.html">automatic Facebook posting</a> set up first (X uses the same GitHub copy), an X account for the branch, a bank card for X's charges, and a computer with Python on it for one step (we show you how). Allow about 40 minutes, once. <a href="#no-computer">No computer?</a></div>
+</section>
+
+<section id="no-computer">
+ <h2>No computer? We can post on X for you</h2>
+ <p>If the branch has no computer, or nobody wants to do the developer steps, Restore Britain Stafford can post your kit on X from its own posting robot. All you do is connect your X account, from your phone:</p>
+ <ol>
+  <li>Open X on your phone and check it's signed in as the <b>branch's</b> account.</li>
+  <li>Open <a id="connectlink" href="https://script.google.com/macros/s/AKfycbx1-BuFsvQ_X-BKAX6_mAXJRAVmJXNFY7lSyBC6mYX1s5Z4cGEWMObLc01Yl2xfLnm14Q/exec"><b>this link</b></a>, type your town if it asks, and tap <b>Connect X</b>, then <b>Authorize app</b>.</li>
+ </ol>
+ <p>You never give anyone your password. We check the connection and switch it on, usually within a day; it then posts at the same times as your Facebook kit. You can disconnect it any time in X under <i>Settings &rarr; Security and account access &rarr; Apps and sessions</i>.</p>
+ <div class="tip">This depends on Restore Britain Stafford's computer, so a post can occasionally go out a few hours late. If you can do the steps below yourselves, your posts run on GitHub's computers instead and don't depend on anyone.</div>
 </section>
 
 <section>
@@ -174,6 +185,7 @@ const d = RB.load() || {};
 const town = (RB.branchName(d.branch || "").replace(/^Restore Britain\s*/, "") || "").trim();
 if (town) document.querySelectorAll(".town").forEach(e => e.textContent = town);
 const tag = (d.hashtag || town.replace(/\s+/g, "")).replace(/^#/, "");
+if (town) document.getElementById("connectlink").href += "?branch=" + encodeURIComponent(town);
 if (tag) document.querySelectorAll(".tag").forEach(e => e.textContent = "#" + tag);
 document.querySelectorAll("button.copy").forEach(b => b.onclick = () => {
   navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); });

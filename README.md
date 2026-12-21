@@ -15,3 +15,10 @@ Every figure on the graphics has been checked against its original source, print
 Made by Restore Britain Stafford. Questions or a figure that looks wrong: message Restore Britain Stafford.
 
 Maintainers: rebuild with `tools/build_kits.py`, then `python publish_kits.py` here, commit and push.
+
+## X posting for branches without a computer
+
+`apps-script/x-connect.gs.txt` is a standalone Apps Script web app: a branch opens it on a phone, authorises
+Restore Britain Stafford's X app, and it holds the resulting login until `scripts/x_central.py` on Stafford's
+PC collects it. `x_central.py` then posts each approved branch's kit on X (same calendar and caption rules as
+`kit_autopost.py --x`). Its data and keys live outside the repo (`F:\Leaflets\Restore_Britain\x_central`).

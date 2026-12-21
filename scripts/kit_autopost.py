@@ -386,4 +386,5 @@ def main():
     print(f"{'Would schedule' if a.dry_run else 'Scheduled'} {n} post(s) between {start} and {end}.")
 
 
-main()
+if __name__ == "__main__":
+    main()
