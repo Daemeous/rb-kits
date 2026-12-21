@@ -121,8 +121,11 @@ def main():
     a = ap.parse_args()
     c = None if a.check or a.post_now else load_config(a.config)
     page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
-    if not (page and token):
-        sys.exit("The FB_PAGE_ID and FB_PAGE_TOKEN secrets aren't set: see step 5 of the setup page.")
+    missing = [n for n, v in (("FB_PAGE_ID", page), ("FB_PAGE_TOKEN", token)) if not v]
+    if missing:
+        sys.exit(f"The {' and '.join(missing)} secret{'s' if len(missing) > 1 else ''} "
+                 f"{'are' if len(missing) > 1 else 'is'} missing or empty. Add it under Settings > Secrets and variables > Actions "
+                 "(step 5 of https://daemeous.github.io/rb-kits/autopost.html). FB_PAGE_TOKEN is the long Page key from step 4.")
     if a.check:
         me = graph(page, token, {"fields": "name,id"})
         print(f"Token OK. Page: {me['name']} ({me['id']})"); return
