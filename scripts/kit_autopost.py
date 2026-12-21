@@ -24,8 +24,10 @@ X (optional). X has no scheduling, so the workflow runs every hour in the day an
 OLDEST slots whose time has passed (within 10 hours) and that aren't on X yet: up to two per run.
   ... --x            post the oldest due slots to X
   ... --x --dry-run  show the next X posts, change nothing
-  ... --x-check      test the X keys and show the account name
-Secrets: X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_SECRET (an X app set to "Read and write").
+  ... --x-check      test the X login and show the account name
+Secrets: X_CLIENT_ID, X_CLIENT_SECRET (an X app's OAuth 2.0 keys) and, once, X_REFRESH_TOKEN from
+scripts/x_login.py. X's refresh tokens work only once, so each run saves the new one, sealed with the
+client secret, in state/x_login.json.
 X posts are shortened to fit "x_max_chars" (default 280), never contain links (X charges far more for
 them), and end with the imprint unless it's printed on the image. Record: state/posted_x.json.
 """
@@ -59,33 +61,90 @@ def graph(path, token, fields=None, files=None, method=None):
 
 
 # ---------- X ----------
-X_KEYS = ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")
 X_WINDOW = dt.timedelta(hours=10)
 X_PER_RUN = 2   # GitHub's hourly timer often skips runs, so catch up a little, oldest first
+X_TOKEN_URL = "https://api.x.com/2/oauth2/token"
+X_GUIDE = "https://daemeous.github.io/rb-kits/x.html"
 
 
-def pct(v):
-    return urllib.parse.quote(str(v), safe="~-._")
+class XAuthError(RuntimeError):
+    pass
 
 
-def oauth_header(method, url, keys, params=None, nonce=None, ts=None):
-    """OAuth 1.0a (HMAC-SHA1) header. params: query and form fields to sign (not JSON or multipart bodies)."""
-    ck, cs, tk, tsec = keys
-    o = {"oauth_consumer_key": ck, "oauth_nonce": nonce or secrets.token_hex(16), "oauth_signature_method": "HMAC-SHA1",
-         "oauth_timestamp": str(ts or int(time.time())), "oauth_token": tk, "oauth_version": "1.0"}
-    allp = dict(params or {}, **o)
-    base = "&".join((method.upper(), pct(url), pct("&".join(f"{k}={v}" for k, v in sorted((pct(k), pct(v)) for k, v in allp.items())))))
-    o["oauth_signature"] = base64.b64encode(hmac.new(f"{pct(cs)}&{pct(tsec)}".encode(), base.encode(), hashlib.sha1).digest()).decode()
-    return "OAuth " + ", ".join(f'{pct(k)}="{pct(v)}"' for k, v in sorted(o.items()))
+def _xk(secret):
+    return hashlib.sha256(b"rb-x-state:" + secret.encode()).digest()
 
 
-def x_call(method, url, keys, json_body=None, files=None, fields=None):
-    head = {"Authorization": oauth_header(method, url, keys)}
+def _xstream(k, nonce, data):
+    ks = b"".join(hmac.new(k, nonce + i.to_bytes(4, "big"), hashlib.sha256).digest() for i in range(len(data) // 32 + 1))
+    return bytes(a ^ b for a, b in zip(data, ks))
+
+
+def x_seal(secret, plain):
+    """Keep the X login in the (private) repo without it being readable there. HMAC-SHA256 stream + tag, stdlib only."""
+    k, nonce = _xk(secret), secrets.token_bytes(16)
+    ct = _xstream(k, nonce, plain.encode())
+    return base64.b64encode(nonce + hmac.new(k, b"tag" + nonce + ct, hashlib.sha256).digest() + ct).decode()
+
+
+def x_unseal(secret, blob):
+    raw = base64.b64decode(blob)
+    k, nonce, tag, ct = _xk(secret), raw[:16], raw[16:48], raw[48:]
+    if not hmac.compare_digest(tag, hmac.new(k, b"tag" + nonce + ct, hashlib.sha256).digest()):
+        return None
+    return _xstream(k, nonce, ct).decode()
+
+
+def x_secrets():
+    cid, csec = os.environ.get("X_CLIENT_ID", "").strip(), os.environ.get("X_CLIENT_SECRET", "").strip()
+    missing = [n for n, v in (("X_CLIENT_ID", cid), ("X_CLIENT_SECRET", csec)) if not v]
+    if missing:
+        sys.exit(f"X secret{'s' if len(missing) > 1 else ''} missing: {', '.join(missing)}. See {X_GUIDE}")
+    return cid, csec
+
+
+def x_token(cid, csec, tokfile):
+    """Swap the saved X login for a fresh 2-hour access token. X's refresh tokens work once, so save the new one at once."""
+    fresh = os.environ.get("X_REFRESH_TOKEN", "").strip()
+    saved = json.loads(tokfile.read_text()) if tokfile.exists() and tokfile.read_text().strip() else {}
+    fresh_id = hashlib.sha256(fresh.encode()).hexdigest()[:16] if fresh else ""
+    tries = []
+    if fresh and fresh_id != saved.get("from_secret"):
+        tries.append(fresh)                                    # a new login has been pasted in: use it first
+    if saved.get("sealed"):
+        old = x_unseal(csec, saved["sealed"])
+        if old: tries.append(old)
+    if not tries:
+        raise XAuthError("There's no X login to use yet. Run x_login.py on your computer and save what it gives you "
+                         f"as the secret X_REFRESH_TOKEN ({X_GUIDE}, step 5).")
+    basic = base64.b64encode(f"{urllib.parse.quote(cid, safe='')}:{urllib.parse.quote(csec, safe='')}".encode()).decode()
+    last = ""
+    for rt in tries:
+        body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": rt, "client_id": cid}).encode()
+        req = urllib.request.Request(X_TOKEN_URL, data=body, method="POST", headers={
+            "Authorization": f"Basic {basic}", "Content-Type": "application/x-www-form-urlencoded"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                tok = json.load(r)
+        except urllib.error.HTTPError as e:
+            last = e.read().decode("utf-8", "replace")[:300]
+            continue
+        tokfile.parent.mkdir(parents=True, exist_ok=True)
+        tokfile.write_text(json.dumps({"sealed": x_seal(csec, tok["refresh_token"]), "from_secret": fresh_id,
+                                       "renewed": dt.datetime.now(LONDON).isoformat(timespec="seconds")}, indent=1))
+        return tok["access_token"]                             # (saved before anything else can fail)
+    raise XAuthError(f"X wouldn't renew the login ({last}). It has expired or been revoked: run x_login.py again and "
+                     f"replace the X_REFRESH_TOKEN secret with what it gives you ({X_GUIDE}, step 5). "
+                     "If you reset the app's Client Secret, update X_CLIENT_SECRET too.")
+
+
+def x_call(method, url, token, json_body=None, files=None, fields=None):
+    head = {"Authorization": f"Bearer {token}"}
     data = None
     if json_body is not None:
         data, head["Content-Type"] = json.dumps(json_body).encode(), "application/json"
     elif files:
-        b = "rbxboundary"
+        b = "rbxboundary" + secrets.token_hex(8)
         data = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in (fields or {}).items())
         for k, (name, blob, mime) in files.items():
             data += f'--{b}\r\nContent-Disposition: form-data; name="{k}"; filename="{name}"\r\nContent-Type: {mime}\r\n\r\n'.encode() + blob + b"\r\n"
@@ -95,20 +154,12 @@ def x_call(method, url, keys, json_body=None, files=None, fields=None):
             return json.load(r)
     except urllib.error.HTTPError as e:
         body = e.read().decode("utf-8", "replace")[:400]
-        hint = {401: "X didn't accept the keys. Check all four X secrets came from the same app and the branch's own X account.",
+        hint = {401: "X didn't accept the login. Run x_login.py again and update X_REFRESH_TOKEN.",
                 402: "Your X developer account is out of credit. Top it up in the X developer console.",
-                403: "X refused. If it mentions permissions, set the app to 'Read and write', then REGENERATE the Access Token and Secret and update both secrets.",
+                403: "X refused. If it mentions scopes or permissions, run x_login.py again and update X_REFRESH_TOKEN. "
+                     "If it mentions enrolment, the app needs to be in the Pay Per Use package.",
                 429: "X's rate limit: the next run will try again."}.get(e.code, "")
         raise RuntimeError(f"X said {e.code}: {body}\n{hint}") from None
-
-
-def x_keys():
-    keys = [os.environ.get(k, "").strip() for k in X_KEYS]
-    missing = [k for k, v in zip(X_KEYS, keys) if not v]
-    if missing:
-        sys.exit(f"X secret{'s' if len(missing) > 1 else ''} missing: {', '.join(missing)}. "
-                 "See https://daemeous.github.io/rb-kits/x.html")
-    return keys
 
 
 def x_text(text, c, on_image, limit):
@@ -141,10 +192,16 @@ def x_text(text, c, on_image, limit):
 
 
 def run_x(a, c, slot_list, own):
-    keys = None if a.dry_run and not a.x_check else x_keys()
+    tokfile = pathlib.Path(a.state).with_name("x_login.json")
+    token = None
+    if a.x_check or not a.dry_run:
+        try:
+            token = x_token(*x_secrets(), tokfile)
+        except XAuthError as e:
+            sys.exit(str(e))
     if a.x_check:
-        me = x_call("GET", "https://api.x.com/2/users/me", keys)
-        print(f"X keys OK. Account: @{me['data']['username']} ({me['data']['name']})"); return
+        me = x_call("GET", "https://api.x.com/2/users/me", token)
+        print(f"X login OK. Account: @{me['data']['username']} ({me['data']['name']})"); return
     state = pathlib.Path(a.state).with_name("posted_x.json")
     done = json.loads(state.read_text()) if state.exists() and state.read_text().strip() else {}
     now = dt.datetime.now(LONDON)
@@ -164,16 +221,16 @@ def run_x(a, c, slot_list, own):
     for i, (when, key, pid, img, text, on_image) in enumerate(sorted(due)[:X_PER_RUN]):
         if i: time.sleep(60)
         try:
-            x_post(keys, done, state, key, pid, img, x_text(text, c, on_image, limit), now)
+            x_post(token, done, state, key, pid, img, x_text(text, c, on_image, limit), now)
         except RuntimeError as e:
             sys.exit(f"Couldn't post {pid} ({key}) on X. {e}")
 
 
-def x_post(keys, done, state, key, pid, img, body, now):
-    up = x_call("POST", "https://api.x.com/2/media/upload", keys, files={"media": (img.name, img.read_bytes(), "image/png")},
+def x_post(token, done, state, key, pid, img, body, now):
+    up = x_call("POST", "https://api.x.com/2/media/upload", token, files={"media": (img.name, img.read_bytes(), "image/png")},
                 fields={"media_category": "tweet_image"})
     media_id = (up.get("data") or {}).get("id") or up.get("media_id_string")
-    res = x_call("POST", "https://api.x.com/2/tweets", keys, json_body={"text": body, "media": {"media_ids": [str(media_id)]}})
+    res = x_call("POST", "https://api.x.com/2/tweets", token, json_body={"text": body, "media": {"media_ids": [str(media_id)]}})
     done[key] = {"post_id": pid, "x_id": res["data"]["id"], "at": now.isoformat()}
     state.write_text(json.dumps(done, indent=1))
     print(f"posted on X: {key} {pid} -> https://x.com/i/status/{res['data']['id']}")

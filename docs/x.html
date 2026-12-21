@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posting on X for Restore Britain branches</title>
+<link rel="stylesheet" href="site.css">
+<style>
+ pre{background:var(--navy);color:#fff;padding:.9rem 1rem;border-radius:8px;white-space:pre-wrap;font:.88rem/1.5 ui-monospace,Consolas,monospace}
+ .xpost{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;max-width:34rem;white-space:pre-wrap;background:#fff;font-size:.95rem}
+ dt{font-weight:700;margin-top:.8rem} dd{margin:.2rem 0 0 0}
+</style>
+</head>
+<body>
+<header><div>
+ <h1>Posting on X</h1>
+ <p>Put your branch's kit on X (Twitter) as well as Facebook: by hand, or automatically with the same robot that posts to your Facebook Page. Automatic posting costs about a dollar a month, paid to X.</p>
+</div></header>
+<nav><div><a href="./">Start here</a><a href="posting.html">Posting by hand</a><a href="autopost.html">Automatic posting</a><a href="x.html" aria-current="page">Posting on X</a><a href="ai-pack.html">AI assistant</a></div></nav>
+<main>
+
+<section>
+ <h2>By hand</h2>
+ <p>Post the same kit picture you put on Facebook that day, with a shorter caption. On X:</p>
+ <ul>
+  <li><b>Keep it under 280 characters</b> (unless the account has X Premium). Use the first line or two of the caption and the question at the end.</li>
+  <li><b>Put the imprint on every post</b>, the same as Facebook: <i>Promoted by Restore Britain <span class="town">Yourtown</span> of Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL</i>. If your kit has the imprint printed on the picture, that's enough.</li>
+  <li>End with your hashtags, e.g. <span class="tag">#Yourtown</span> #RestoreBritain.</li>
+ </ul>
+</section>
+
+<section>
+ <h2>Automatically: how it works</h2>
+ <p>X doesn't let apps schedule posts ahead the way Facebook does. So once you switch X on, your robot also runs <b>every hour through the day</b>, and posts each of your kit's posts on X shortly after its Facebook time (12:15, and 17:45 on evening days). If GitHub runs late, it catches up later the same day.</p>
+ <p>What goes on X is the same picture as Facebook, with the caption shortened to fit:</p>
+ <div class="xpost">Our borders, our laws, our Parliament. Restore Britain would leave the ECHR and repeal the Human Rights Act.
+
+<span class="tag">#Yourtown</span> #RestoreBritain
+Promoted by Restore Britain <span class="town">Yourtown</span> of Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL</div>
+ <p>It never puts links in X posts: X charges more than ten times as much for a post with a link. It leaves the imprint line off if your kit prints it on the picture.</p>
+ <div class="tip"><b>You need:</b> the <a href="autopost.html">automatic Facebook posting</a> set up first (X uses the same GitHub copy), an X account for the branch, a bank card for X's charges, and a computer with Python on it for one step (we show you how). Allow about 40 minutes, once.</div>
+</section>
+
+<section>
+ <h2>What it costs</h2>
+ <p>X charges for each post an app makes, from credit you buy in advance. In April 2026 it was <b>$0.015 (about 1p) per post</b>, or $0.20 for a post with a link (the robot never adds links). A kit is about 48 posts a month, so <b>roughly $1 a month</b>, including the picture uploads. Buying $5 of credit should last a few months.</p>
+ <p>These are X's prices as we last saw them. X changes them often: check the price list in your X developer console before you buy.</p>
+ <p>GitHub stays free. Your robot uses a few minutes of GitHub's free allowance each day; the hourly X runs are skipped, and use nothing, until you switch X on.</p>
+</section>
+
+<div class="warn"><b>Ignore older guides that mention four keys</b> (API Key, API Secret, Access Token, Access Token Secret). That's X's old method. X has switched it off for new apps and turns it off for all apps on 31 March 2027. The steps below use X's current method.</div>
+
+<div class="tip"><b>X's screens change often.</b> We wrote steps 2 to 4 from X's own instructions on 21 December 2026, not by clicking through them ourselves. If a button has a slightly different name, pick the nearest match, and <a href="./#signup">tell us</a> so we can fix this page.</div>
+
+<section>
+ <h2><span class="n">1</span>Sign in to X as the branch</h2>
+ <p>Use the branch's own X account, not your personal one. Everything below gets connected to whichever account is signed in. If you use X personally on the same computer, sign out first, or use a private browser window for steps 2 to 5.</p>
+</section>
+
+<section>
+ <h2><span class="n">2</span>Open a developer account and buy credit</h2>
+ <ol>
+  <li>Go to <a href="https://console.x.com">console.x.com</a> and sign in with the branch's X account. Accept the developer terms.</li>
+  <li>Find <b>Billing</b> or <b>Credits</b>, check the current prices, and buy a small amount of credit, e.g. $5.</li>
+ </ol>
+</section>
+
+<section>
+ <h2><span class="n">3</span>Create the app</h2>
+ <ol>
+  <li>Click <b>Apps</b> &rarr; <b>Create app</b>. Call it something like <code>RB Yourtown poster</code>.</li>
+  <li>Keep <b>Pay Per Use</b> ticked and choose <b>Production</b>. (Without this, X refuses with "client-not-enrolled" later.)</li>
+  <li>X then shows some keys (a "Consumer Key" and "Bearer Token"). <b>You don't need these.</b> Close that box.</li>
+ </ol>
+</section>
+
+<section>
+ <h2><span class="n">4</span>Set up how the robot signs in</h2>
+ <ol>
+  <li>Open the app, go to <b>Keys and tokens</b> (or <b>Settings</b>), and under <b>User authentication settings</b> click <b>Set up</b>.</li>
+  <li><b>App permissions:</b> <b>Read and write</b>.</li>
+  <li><b>Type of app:</b> <b>Web App, Automated App or Bot</b>.</li>
+  <li><b>Callback URI / Redirect URL:</b> exactly <code>http://127.0.0.1:8765/callback</code> <button type="button" class="copy" data-copy="http://127.0.0.1:8765/callback">Copy</button></li>
+  <li><b>Website URL:</b> <code>https://daemeous.github.io/rb-kits/</code></li>
+  <li>Click <b>Save</b>. X shows a <b>Client ID</b> and a <b>Client Secret</b>. Copy both somewhere safe for the next two steps. <b>The Client Secret is only shown once.</b></li>
+ </ol>
+ <div class="warn"><b>The callback must match exactly:</b> <code>127.0.0.1</code>, not <code>localhost</code>; <code>http</code>, not <code>https</code>; and <code>:8765/callback</code> on the end. A mismatch is the most likely reason for step 5 failing.</div>
+</section>
+
+<section>
+ <h2><span class="n">5</span>Connect the branch's X account (once)</h2>
+ <p>This small program does X's one-time sign-in on your own computer and gives you a code for the robot. It talks only to X. Nothing is sent to us.</p>
+ <ol>
+  <li>If your computer doesn't have Python: on Windows, open the <b>Microsoft Store</b>, search <b>Python 3.12</b> and install it. On a Mac it's usually there already.</li>
+  <li>Download <a href="downloads/x_login.py" download><b>x_login.py</b></a> into your Downloads folder.</li>
+  <li>Open a command window there. On Windows: open the Downloads folder, click the address bar, type <code>cmd</code> and press Enter. On a Mac: open Terminal and type <code>cd Downloads</code>.</li>
+  <li>Type this and press Enter:
+   <pre>python x_login.py</pre>
+   (on Windows, if that says Python isn't found, try <code>py x_login.py</code>)</li>
+  <li>Paste in the <b>Client ID</b>, then the <b>Client Secret</b>. The secret doesn't show as you paste it: just press Enter.</li>
+  <li>Your browser opens X. Check it says the branch's account, then click <b>Authorize app</b>.</li>
+  <li>Back in the command window it says <i>Connected to X as @...</i> and shows a long code. On Windows it's already copied for you.</li>
+ </ol>
+ <div class="warn"><b>That code is a password for posting as your branch.</b> Put it straight into GitHub (next step) and nowhere else. Don't send it to anyone, us included, and don't paste it into an AI chat.</div>
+</section>
+
+<section>
+ <h2><span class="n">6</span>Give the robot the three secrets, and switch X on</h2>
+ <p>In your robot's GitHub copy: <b>Settings</b> &rarr; <b>Secrets and variables</b> &rarr; <b>Actions</b>.</p>
+ <ol>
+  <li>On the <b>Secrets</b> tab, click <b>New repository secret</b> three times:
+   <ul>
+    <li><code>X_CLIENT_ID</code>: the Client ID</li>
+    <li><code>X_CLIENT_SECRET</code>: the Client Secret</li>
+    <li><code>X_REFRESH_TOKEN</code>: the code from step 5</li>
+   </ul></li>
+  <li>Click the <b>Variables</b> tab (next to Secrets), then <b>New repository variable</b>. Name: <code>X_POSTING</code>, Value: <code>on</code>.</li>
+ </ol>
+ <div class="warn"><b>X_POSTING goes on the Variables tab, not with the secrets.</b> If it's a secret, the robot can't see it and never posts on X.</div>
+</section>
+
+<section>
+ <h2><span class="n">7</span>Update your robot, if you set it up before 21 December 2026</h2>
+ <p>Robots made from our template before then don't know about X yet. To add it:</p>
+ <ol>
+  <li>Open <a href="https://github.com/Daemeous/rb-kit-autopost-template/blob/main/.github/workflows/autopost.yml">the new robot file</a> and click the <b>Copy raw file</b> button (two overlapping squares, top right of the file).</li>
+  <li>In your own GitHub copy, open <code>.github/workflows/autopost.yml</code>, click the pencil (Edit), select everything, paste over it, and click <b>Commit changes</b>.</li>
+ </ol>
+ <p>This changes only how the robot runs. Your settings in <code>config.json</code> and your Facebook posts aren't affected. If your <b>Run workflow</b> menu already offers <i>x-check</i>, skip this step.</p>
+</section>
+
+<section>
+ <h2><span class="n">8</span>Test it</h2>
+ <ol>
+  <li>In your GitHub copy: <b>Actions</b> &rarr; <b>autopost</b> &rarr; <b>Run workflow</b>, choose <b>x-check</b>, and click the green button. After a minute, open the run. It should say <i>X login OK. Account: @yourbranch</i>.</li>
+  <li>Run it again with <b>x-preview</b>. It lists the next few X posts with their text, and posts nothing. Check the hashtags and imprint.</li>
+ </ol>
+ <p>That's it. From then on it posts by itself, within the hour after each Facebook time. To post the one that's due straight away, run <b>x-post</b>. To stop X posting, change the <code>X_POSTING</code> variable to <code>off</code>.</p>
+</section>
+
+<section>
+ <h2>Where people get stuck</h2>
+ <dl>
+  <dt>"Connected to X as" shows your personal account</dt>
+  <dd>Your browser was signed in to the wrong X account. Sign out of X, sign in as the branch, and run <code>x_login.py</code> again. Then replace the <code>X_REFRESH_TOKEN</code> secret.</dd>
+  <dt>The browser says the callback or redirect is invalid</dt>
+  <dd>The Callback URI in step 4 doesn't match exactly. It must be <code>http://127.0.0.1:8765/callback</code>.</dd>
+  <dt>"client-not-enrolled" or 403</dt>
+  <dd>The app isn't in the Pay Per Use package, or has no credit. Check step 3 and your credit balance.</dd>
+  <dt>"X said 402"</dt>
+  <dd>Out of credit. Top up in the X developer console; the robot catches up on the next run.</dd>
+  <dt>Lost the Client Secret</dt>
+  <dd>Reset it in the app's Keys and tokens. Then update <code>X_CLIENT_SECRET</code>, run <code>x_login.py</code> again with the new secret, and replace <code>X_REFRESH_TOKEN</code>.</dd>
+  <dt>"X wouldn't renew the login"</dt>
+  <dd>The robot hasn't run for months, the app's access was removed, or the secret was reset. Run <code>x_login.py</code> again and replace <code>X_REFRESH_TOKEN</code>. (X gives the robot a new login every time it uses one, so the code you saved stops working after the first run. That's normal: the robot keeps its own locked copy of each new one.)</dd>
+  <dt>Nothing ever appears on X, and no runs at quarter to the hour</dt>
+  <dd><code>X_POSTING</code> is missing, saved as a secret instead of a variable, or not exactly <code>on</code>. Or your robot needs step 7.</dd>
+  <dt>"X secrets missing"</dt>
+  <dd>A secret name is misspelt. They must be exactly <code>X_CLIENT_ID</code>, <code>X_CLIENT_SECRET</code> and <code>X_REFRESH_TOKEN</code>.</dd>
+  <dt>The account has X Premium</dt>
+  <dd>Premium accounts can post longer text. Add <code>"x_max_chars": 1000</code> to your <code>config.json</code> to use more of each caption.</dd>
+ </dl>
+</section>
+
+<section>
+ <h2>Getting an AI to help</h2>
+ <p>An AI assistant such as Claude Code, ChatGPT Codex or Grok Build (see <a href="ai-pack.html">AI assistant</a>) can do step 7 for you, start <code>x_login.py</code>, run the tests in step 8, and explain any error message. But type the Client Secret into the <code>x_login.py</code> window yourself, and paste the code from step 5 into GitHub yourself. Never give an AI the secret or the code.</p>
+</section>
+
+</main>
+<script src="site.js"></script>
+<script>
+const d = RB.load() || {};
+const town = (RB.branchName(d.branch || "").replace(/^Restore Britain\s*/, "") || "").trim();
+if (town) document.querySelectorAll(".town").forEach(e => e.textContent = town);
+const tag = (d.hashtag || town.replace(/\s+/g, "")).replace(/^#/, "");
+if (tag) document.querySelectorAll(".tag").forEach(e => e.textContent = "#" + tag);
+document.querySelectorAll("button.copy").forEach(b => b.onclick = () => {
+  navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); });
+});
+</script>
+</body>
+</html>
