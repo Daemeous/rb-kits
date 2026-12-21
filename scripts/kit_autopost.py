@@ -133,8 +133,14 @@ def main():
         sys.exit(f"The {' and '.join(missing)} secret{'s' if len(missing) > 1 else ''} "
                  f"{'are' if len(missing) > 1 else 'is'} missing or empty. Add {'them' if len(missing) > 1 else 'it'} under Settings > Secrets and variables > Actions "
                  "(step 5 of https://daemeous.github.io/rb-kits/autopost.html). FB_PAGE_TOKEN is the long Page key from step 4.")
+    me = graph(page, token, {"fields": "name,id"})
+    who = graph("me", token, {"fields": "id,name"})
+    if str(who.get("id")) != str(me.get("id")):
+        sys.exit(f"FB_PAGE_TOKEN is a personal token for {who.get('name', 'a Facebook account')}, not the Page key, "
+                 "so Facebook won't let it schedule posts (and it expires within hours). In step 4 of "
+                 "https://daemeous.github.io/rb-kits/autopost.html, paste that token into the box and click "
+                 "'Get my Page key', then put what 'Copy Page key' gives you into FB_PAGE_TOKEN.")
     if a.check:
-        me = graph(page, token, {"fields": "name,id"})
         print(f"Token OK. Page: {me['name']} ({me['id']})"); return
     own = pathlib.Path(a.config).resolve().parent
     state = pathlib.Path(a.state); state.parent.mkdir(parents=True, exist_ok=True)
