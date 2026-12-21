@@ -1,0 +1,138 @@
+/**
+ * Restore Britain branch kit sign-ups.
+ * Saves each branch's answers from https://daemeous.github.io/rb-kits/ to this Sheet,
+ * gives the branch a kit, and emails the Sheet's owner.
+ * Public reads return only how many branches use each kit: never names or contact details.
+ */
+const TAB = 'Signups';
+const KITS = [1, 2, 3, 4, 5];
+const COLS = [
+  ['received', 'Received'], ['ref', 'Reference'], ['status', 'Status'],
+  ['branch', 'Branch name'], ['area', 'Town or area'], ['organiser', 'Organiser'],
+  ['email', 'Email'], ['phone', 'Phone'], ['page', 'Facebook Page'],
+  ['help', 'Help wanted'], ['kit_wanted', 'Kit asked for'], ['kit', 'Kit given'],
+  ['neighbours', 'Neighbouring branches'], ['start', 'Start date'], ['hashtag', 'Hashtag'],
+  ['imprint', 'Imprint'], ['flag', 'Flag or emblem'], ['mp', 'MP'], ['council', 'Council'],
+  ['issues', 'Local issues'], ['local_line', 'Local line'], ['midday', 'Daily time'],
+  ['evening', 'Evening time'], ['evenings', 'Evening cards'], ['skip_dates', 'Days to skip'],
+  ['notes', 'Notes'], ['consent', 'Consent']
+];
+const ACTIVE = s => !/withdrawn|replaced/i.test(String(s));
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(TAB);
+  if (!sh) {
+    sh = ss.getSheets()[0];
+    sh.setName(TAB);
+    sh.getRange(1, 1, 1, COLS.length).setValues([COLS.map(c => c[1])]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.appendRow(rowOf_({
+      received: new Date('2026-12-19T15:36:00Z'), ref: 'RB-HALE', status: 'Live',
+      branch: 'Restore Britain Halesowen', area: 'Halesowen', help: 'Set up for us by Stafford',
+      kit: 1, start: '2026-12-19', hashtag: 'Halesowen', flag: 'Black Country flag',
+      imprint: 'Promoted by Restore Britain Halesowen of Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL',
+      notes: 'Added by hand: set up before the sign-up form existed.'
+    }));
+  }
+  return sh;
+}
+
+function rowOf_(o) { return COLS.map(c => (o[c[0]] === undefined ? '' : o[c[0]])); }
+
+function rows_() {
+  const sh = sheet_();
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, COLS.length).getValues().map(r => {
+    const o = {}; COLS.forEach((c, i) => o[c[0]] = r[i]); return o;
+  });
+}
+
+/** Latest active row per branch name. */
+function claims_() {
+  const latest = {};
+  rows_().forEach(r => { if (r.branch) latest[String(r.branch).toLowerCase().trim()] = r; });
+  return Object.values(latest).filter(r => ACTIVE(r.status) && KITS.indexOf(Number(r.kit)) >= 0);
+}
+
+function counts_(claims) {
+  const c = {}; KITS.forEach(k => c[k] = 0);
+  claims.forEach(r => c[Number(r.kit)]++);
+  return c;
+}
+
+/** Fewest branches first; avoid kits used by the named neighbours where possible. */
+function pickKit_(claims, neighbours, self) {
+  const c = counts_(claims.filter(r => String(r.branch).toLowerCase().trim() !== self));
+  const words = String(neighbours || '').toLowerCase().split(/[,;\n]+|\band\b/)
+    .map(s => s.replace(/restore britain/g, '').trim()).filter(s => s.length > 2);
+  const avoid = {};
+  claims.forEach(r => {
+    const hay = (String(r.branch) + ' ' + String(r.area)).toLowerCase();
+    if (words.some(w => hay.indexOf(w) >= 0)) avoid[Number(r.kit)] = true;
+  });
+  const pool = KITS.filter(k => !avoid[k]);
+  return (pool.length ? pool : KITS).slice().sort((a, b) => c[a] - c[b] || a - b)[0];
+}
+
+function out_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  const claims = claims_();
+  return out_({ ok: true, kits: counts_(claims), suggested: pickKit_(claims, '', '') });
+}
+
+function clean_(v, max) {
+  return String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max || 300);
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Bad request.' }); }
+  if (d.action !== 'signup') return out_({ ok: false, error: 'Unknown action.' });
+  if (d.website) return out_({ ok: true, ref: 'RB-OK', kit: 1 }); // honeypot: quietly ignore bots
+
+  const o = {};
+  COLS.forEach(c => o[c[0]] = clean_(d[c[0]], ['issues', 'notes', 'neighbours'].indexOf(c[0]) >= 0 ? 1500 : 300));
+  // Facebook keys must never be sent to anyone, us included.
+  if (COLS.some(c => /\bEAA[A-Za-z0-9]{30,}/.test(o[c[0]]))) {
+    return out_({ ok: false, error: 'That looks like a Facebook key. Never send your key to anyone, including us. Remove it and try again.' });
+  }
+  if (!o.branch || !o.area || !o.organiser || !(o.email || o.phone)) {
+    return out_({ ok: false, error: 'Please fill in the branch name, area, your name, and an email or phone number.' });
+  }
+  if (!/^(yes|true)$/i.test(o.consent)) return out_({ ok: false, error: 'Please tick the box to agree to us keeping these details.' });
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_();
+    const self = o.branch.toLowerCase().trim();
+    const claims = claims_();
+    const asked = Number(o.kit_wanted);
+    o.kit = KITS.indexOf(asked) >= 0 ? asked : pickKit_(claims, o.neighbours, self);
+    o.ref = 'RB-' + Utilities.getUuid().replace(/-/g, '').slice(0, 5).toUpperCase();
+    o.received = new Date();
+    o.status = 'New';
+    o.consent = 'Yes';
+    // An earlier sign-up from the same branch is kept for the record but no longer counts.
+    const all = rows_();
+    all.forEach((r, i) => {
+      if (String(r.branch).toLowerCase().trim() === self && ACTIVE(r.status)) {
+        sh.getRange(i + 2, COLS.findIndex(c => c[0] === 'status') + 1).setValue('Replaced by ' + o.ref);
+      }
+    });
+    sh.appendRow(rowOf_(o));
+    try {
+      const owner = Session.getEffectiveUser().getEmail();
+      if (owner) MailApp.sendEmail(owner, 'Kit sign-up: ' + o.branch + ' (Kit ' + o.kit + ')',
+        COLS.map(c => c[1] + ': ' + o[c[0]]).join('\n') + '\n\nSheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+    } catch (mailErr) { /* saving matters more than the email */ }
+    return out_({ ok: true, ref: o.ref, kit: o.kit });
+  } finally {
+    lock.releaseLock();
+  }
+}

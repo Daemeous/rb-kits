@@ -3,224 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Automatic posting for Restore Britain branch kits</title>
-<style>
- :root{--navy:#0b1f45;--blue:#1d6fd8;--sky:#8fd0ff;--red:#d7001f;--bg:#f5f7fb;--line:#d9dfea}
- *{box-sizing:border-box}
- body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:#16213a;line-height:1.6}
- header{background:var(--navy);color:#fff;padding:2.2rem 1.25rem 2rem}
- header div,main{max-width:46rem;margin:0 auto}
- header h1{margin:0 0 .4rem;font-size:1.75rem;line-height:1.2}
- header p{margin:0;color:#c9d6ee}
- main{padding:1.5rem 1.25rem 4rem}
- section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:1.25rem 1.4rem;margin:1.1rem 0}
- h2{font-size:1.15rem;margin:0 0 .6rem;display:flex;gap:.6rem;align-items:baseline}
- h2 .n{background:var(--blue);color:#fff;border-radius:999px;min-width:1.7rem;height:1.7rem;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem;flex:none}
- ol,ul{padding-left:1.3rem} li{margin:.3rem 0}
- code{background:#eef2f8;padding:.1rem .35rem;border-radius:4px;font-size:.92em}
- .warn{border-left:4px solid var(--red);background:#fff4f5;padding:.7rem .9rem;border-radius:6px;margin:.8rem 0}
- .tip{border-left:4px solid var(--blue);background:#f1f7ff;padding:.7rem .9rem;border-radius:6px;margin:.8rem 0}
- label{display:block;font-weight:600;margin:.8rem 0 .25rem;font-size:.95rem}
- label small{font-weight:400;color:#5a6680}
- input,select,textarea{width:100%;padding:.55rem .65rem;border:1px solid #b9c3d6;border-radius:6px;font:inherit;background:#fff}
- textarea{font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
- .row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
- button,.btn{display:inline-block;margin-top:.9rem;background:var(--blue);color:#fff;border:0;border-radius:6px;padding:.6rem 1rem;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
- button.ghost{background:#e6edf8;color:var(--navy)}
- .out{margin-top:.9rem}
- .page{border:1px solid var(--line);border-radius:8px;padding:.7rem .8rem;margin:.6rem 0}
- .shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:.6rem 0}
- .shot.narrow{max-width:420px}
- .err{color:var(--red);font-weight:600}
- footer{color:#5a6680;font-size:.9rem;text-align:center;margin-top:2rem}
- @media (max-width:560px){.row{grid-template-columns:1fr}}
-</style>
+<title>Restore Britain branch kits: start here</title>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 <header><div>
- <h1>Automatic posting for branch kits</h1>
- <p>Set your branch's Facebook Page to post its infographic kit by itself: about 11 posts a week until polling day, each with your hashtag and imprint. Allow about 45 minutes, once. It's free.</p>
+ <h1>Restore Britain branch kits</h1>
+ <p>Ready-made, fact-checked infographics for your branch's Facebook Page, from now until polling day on Thursday 6 May 2027. Start here.</p>
 </div></header>
+<nav><div><a href="./" aria-current="page">Start here</a><a href="posting.html">Posting by hand</a><a href="autopost.html">Automatic posting</a></div></nav>
 <main>
 
 <section>
- <h2>How it works</h2>
- <p>Your branch gets its own small copy of a posting robot on GitHub (a free code-hosting site). Once a day it looks at your kit's calendar and schedules the next two weeks of posts on your Page. You'll see them in Meta Business Suite &rarr; Planner, where you can still edit, move or delete any of them.</p>
- <p>The images and captions come from the central kit, so when new posts are added (or a figure is corrected), your branch picks them up automatically.</p>
- <div class="tip">You need: admin access to your branch's Facebook Page, a computer (not a phone), and your branch's imprint wording and address.</div>
-</section>
-
-<section>
- <h2><span class="n">1</span>Claim a kit</h2>
- <p>Put your branch's name against a kit number in the <b>Restore Britain Branch Infographic Kits</b> guide (the Google Doc you were sent). Pick one no neighbouring branch is using.</p>
-</section>
-
-<section>
- <h2><span class="n">2</span>Make your copy of the posting robot</h2>
- <ol>
-  <li>Make a free account at <a href="https://github.com/signup">github.com/signup</a> (use the branch's email address if it has one).</li>
-  <li>Open <a href="https://github.com/new?template_name=rb-kit-autopost-template&template_owner=Daemeous"><b>this link to create your copy</b></a>.</li>
-  <li>Give it a name such as <code>rb-yourtown-autopost</code>, choose <b>Private</b>, and click <b>Create repository</b>.</li>
- </ol>
-</section>
-
-<section>
- <h2><span class="n">3</span>Make a Facebook "app" for your Page</h2>
- <p>Facebook only lets software post to a Page through an "app". Yours is private to your branch; nobody else ever sees or uses it.</p>
- <ol>
-  <li>Go to <a href="https://developers.facebook.com/apps">developers.facebook.com/apps</a>, log in with the Facebook account that's an admin of your Page, and accept the developer terms if asked.</li>
-  <li>Click <b>Create app</b>. Name it something like <i>Restore Britain Yourtown posting</i>, check the contact email and click <b>Next</b>.</li>
-  <li>On <b>Use cases</b>, choose <b>Content management</b> on the left, tick <b>Manage everything on your Page</b> (and nothing else), then click <b>Next</b>.
-   <img class="shot" src="img/app-use-case.png" width="1011" height="682" alt="The Create an app screen: Content management is selected on the left, and Manage everything on your Page is ticked at the bottom of the list."></li>
-  <li>On <b>Business</b>, choose <b>I don't want to connect a business portfolio yet</b>. Keep clicking <b>Next</b>, then click <b>Create app</b>.</li>
-  <li><b>Add the posting permissions.</b> In the app, open <b>Use cases</b> and click <b>Customise</b> next to "Manage everything on your Page".
-   <img class="shot" src="img/app-customise.png" width="1750" height="338" alt="The Use cases page of the app, with the Customise button on the right.">
-   In the list of permissions, click <b>Add</b> next to <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. Each should then say "Ready for testing". Leave the others as they are.
-   <img class="shot" src="img/app-permissions.png" width="1190" height="235" alt="pages_manage_posts and pages_read_engagement, both showing Ready for testing."></li>
-  <li>In the app, open <b>App settings &rarr; Basic</b>:
-   <ul>
-    <li><b>Privacy Policy URL</b>: paste <code id="privurl"></code></li>
-    <li><b>User data deletion</b>: choose "Data deletion instructions URL" and paste the same address.</li>
-    <li><b>Category</b>: "Business and pages" (or the nearest option).</li>
-   </ul>
-   Click <b>Save changes</b>.</li>
-  <li><b>Publish the app.</b> Find the Publish (or "Go live") button and use it, so the app says it's Live.</li>
- </ol>
- <div class="warn"><b>Don't skip publishing.</b> While an app is in "Development" mode, Facebook shows its posts only to the app's own admins. Everyone else sees nothing, and you'll get almost no views. (Restore Britain Stafford lost its first week of posts this way.)</div>
- <p>Note your <b>App ID</b> and <b>App secret</b> from App settings &rarr; Basic (click "Show" next to the secret). You need them in the next step.</p>
-</section>
-
-<section>
- <h2><span class="n">4</span>Get your Page's permanent posting key</h2>
- <ol>
-  <li>Open the <a href="https://developers.facebook.com/tools/explorer/">Graph API Explorer</a>.</li>
-  <li>On the right, choose your app under <b>Meta App</b>, and <b>User Token</b> under "User or Page".</li>
-  <li>Under <b>Permissions</b>, open <b>Add a Permission</b> and tick <code>pages_show_list</code>, <code>pages_manage_posts</code> and <code>pages_read_engagement</code>. If one isn't in the list, go back and add it to the app in step 3.
-   <img class="shot narrow" src="img/explorer-permissions.png" width="596" height="700" alt="The right-hand panel of the Graph API Explorer, with the three pages permissions ticked."></li>
-  <li>Click <b>Generate Access Token</b> and approve the pop-up. When asked which Pages, choose <b>Opt in to current Pages only</b>, tick <b>only your branch's Page</b>, and click <b>Continue</b>.
-   <img class="shot narrow" src="img/choose-page.png" width="511" height="337" alt="Choosing Pages: Opt in to current Pages only is selected and just the branch Page is ticked."></li>
-  <li>Copy the long token that appears, and paste it below with your App ID and App secret.</li>
- </ol>
- <div class="tip">This tool runs entirely in your browser and talks only to Facebook. Nothing you type is sent to us or saved anywhere. The temporary token expires within hours; the Page key it gives you doesn't expire.</div>
- <div class="row">
-  <div><label for="appid">App ID</label><input id="appid" autocomplete="off"></div>
-  <div><label for="secret">App secret</label><input id="secret" type="password" autocomplete="off"></div>
- </div>
- <label for="utok">Temporary user token <small>(from the Graph API Explorer)</small></label>
- <textarea id="utok" rows="3" autocomplete="off"></textarea>
- <button id="getkey">Get my Page key</button>
- <div id="keyout" class="out"></div>
-</section>
-
-<section>
- <h2><span class="n">5</span>Store the key safely in your GitHub copy</h2>
- <ol>
-  <li>In your repository on GitHub, open <b>Settings &rarr; Secrets and variables &rarr; Actions</b>.</li>
-  <li>Click <b>New repository secret</b>. Name: <code>FB_PAGE_ID</code>. Secret: your Page ID from step 4. Click <b>Add secret</b>.</li>
-  <li>Click it again. Name: <code>FB_PAGE_TOKEN</code>. Secret: the Page key from step 4. Click <b>Add secret</b>.</li>
- </ol>
- <p>Secrets are encrypted: even you can't read them back afterwards, only replace them. Never paste the key anywhere else.</p>
-</section>
-
-<section>
- <h2><span class="n">6</span>Fill in your branch's settings</h2>
- <div class="row">
-  <div><label for="kit">Your kit</label><select id="kit"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
-  <div><label for="tag">Local hashtag <small>(without #)</small></label><input id="tag" placeholder="Stafford"></div>
- </div>
- <label for="branch">Branch name <small>(as it appears in your imprint)</small></label><input id="branch" placeholder="Restore Britain Yourtown">
- <label for="addr">Imprint address <small>(the promoter's address you're allowed to use; check with your branch organiser)</small></label><input id="addr" placeholder="Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL">
- <label for="local">A local line for every post <small>(optional, e.g. "Restore Britain Yourtown: standing in every ward in May.")</small></label><input id="local">
- <div class="row">
-  <div><label for="mid">Daily post time</label><input id="mid" value="12:15"></div>
-  <div><label for="eve">Evening pledge-card time</label><input id="eve" value="17:45"></div>
- </div>
- <div class="row">
-  <div><label for="start">Start date <small>(blank = start straight away)</small></label><input id="start" type="date"></div>
-  <div><label for="evenings">Evening pledge cards</label><select id="evenings"><option value="true">Yes, post them</option><option value="false">No, daily posts only</option></select></div>
- </div>
- <label for="sd">Days to skip <small>(optional, comma-separated, e.g. 2026-12-25)</small></label><input id="sd" value="2026-12-25">
- <button id="mkcfg">Make my settings</button>
- <div id="cfgout" class="out"></div>
- <p>Then, on GitHub: open <code>config.json</code> in your repository, click the pencil (Edit), select everything and paste your settings over it, then click <b>Commit changes</b>.</p>
-</section>
-
-<section>
- <h2><span class="n">7</span>Test it, then switch it on</h2>
- <ol>
-  <li>In your repository, open the <b>Actions</b> tab. If GitHub asks, click to enable workflows.</li>
-  <li>Click <b>autopost</b> on the left, then <b>Run workflow</b>, choose <b>check</b>, and run it. When it finishes (a green tick), click into it: it should say <i>Token OK</i> and your Page's name.</li>
-  <li>Run it again with <b>preview</b>. This lists the next two weeks' posts with your hashtag and imprint, without posting anything. Read a few.</li>
-  <li>Happy? Run it once more with <b>schedule</b>. Then open Meta Business Suite &rarr; Planner: the next two weeks should be there.</li>
- </ol>
- <p>From then on it runs by itself every morning and keeps two weeks scheduled ahead.</p>
-</section>
-
-<section>
- <h2>Day to day</h2>
+ <h2>What you get</h2>
  <ul>
-  <li><b>Read each post before it goes out</b> (Business Suite &rarr; Planner). Edit or delete anything that's out of date; the robot won't post that slot again.</li>
-  <li><b>Keep posting your own content.</b> Photos of your team, local issues and your candidate are what build trust. The kit is the backbone, not the whole feed.</li>
-  <li><b>To stop or pause</b>: set <code>"enabled": false</code> in <code>config.json</code>. Already-scheduled posts stay in the Planner until you delete them there.</li>
-  <li><b>To skip a post</b> (for example a topical one that's gone stale), add its code (like <code>"P20-02"</code>, shown in the preview) to <code>"skip_posts"</code>.</li>
-  <li><b>Something wrong?</b> Open the latest run in the Actions tab: the message says what's needed, in plain words.</li>
+  <li><b>159 finished graphics</b> (1080×1350, for Facebook and X), made from the party's 16 policy papers, the "Our Objectives" pages, the Rape Gang Inquiry and the government's own grooming gangs audit. Every number has been checked against its original source, and the source is printed on the graphic.</li>
+  <li><b>A posting calendar</b>: one "meaty" fact or explainer every day around midday, plus four short WE WILL pledge cards a week in the early evening, with a caption for each.</li>
+  <li><b>Five kits.</b> Each has the same images but its own posting order and caption wording, so branches near each other don't look like copies.</li>
+  <li><b>On request:</b> your own branded version (your branch name and imprint on every graphic), a profile picture and banner for your Page, posts about your own area, and automatic posting set up for you.</li>
  </ul>
+ <p>Restore Britain Stafford makes and maintains the kits. When a figure changes or a new post is added, every kit is updated.</p>
+</section>
+
+<section id="signup">
+ <h2><span class="n">1</span>Tell us about your branch</h2>
+ <p>This takes about 5 minutes. It gives your branch a kit and tells us what you'd like help with. You can come back and send it again if anything changes.</p>
+ <form id="form" novalidate>
+  <fieldset>
+   <legend>About your branch</legend>
+   <label for="branch">Branch name</label><input id="branch" name="branch" placeholder="Restore Britain Yourtown" required>
+   <label for="area">Town or area you cover</label><input id="area" name="area" placeholder="Yourtown and the surrounding villages" required>
+   <label for="organiser">Your name</label><input id="organiser" name="organiser" autocomplete="name" required>
+   <div class="row">
+    <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+    <div><label for="phone">Phone <small>(email or phone, at least one)</small></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+   </div>
+   <label for="page">Your branch's Facebook Page <small>(link or name; leave blank if you don't have one yet)</small></label><input id="page" name="page">
+  </fieldset>
+
+  <fieldset>
+   <legend>What would you like?</legend>
+   <p class="hint">Tick everything that applies.</p>
+   <label class="check"><input type="checkbox" name="help" value="Kit files to post by hand" checked> The kit files, to post by hand</label>
+   <label class="check"><input type="checkbox" name="help" value="Branded kit"> Our own branded version, with our branch name and imprint on every graphic</label>
+   <label class="check"><input type="checkbox" name="help" value="Profile picture and banner"> A profile picture and banner for our Page</label>
+   <label class="check"><input type="checkbox" name="help" value="Local posts"> Posts about our own area (our MP, our council, local issues)</label>
+   <label class="check"><input type="checkbox" name="help" value="Automatic posting, set up with us"> Automatic posting, set up with us</label>
+   <label class="check"><input type="checkbox" name="help" value="Automatic posting, doing it ourselves"> Automatic posting: we'll follow the guide ourselves</label>
+   <label class="check"><input type="checkbox" name="help" value="Help making a Facebook Page"> Help making a Facebook Page</label>
+  </fieldset>
+
+  <fieldset>
+   <legend>Your kit</legend>
+   <label for="kit_wanted">Which kit?</label>
+   <select id="kit_wanted" name="kit_wanted">
+    <option value="">Pick one for me (recommended)</option>
+    <option value="1">Kit 1</option><option value="2">Kit 2</option><option value="3">Kit 3</option><option value="4">Kit 4</option><option value="5">Kit 5</option>
+   </select>
+   <div id="kitbar" class="kitbar" aria-live="polite"></div>
+   <label for="neighbours">Neighbouring Restore Britain branches <small>(optional: we'll give you a kit they're not using)</small></label><input id="neighbours" name="neighbours" placeholder="e.g. Dudley, Stourbridge">
+   <label for="start">When would you like to start? <small>(blank = straight away)</small></label><input id="start" name="start" type="date">
+  </fieldset>
+
+  <fieldset>
+   <legend>Your posts</legend>
+   <label for="hashtag">Local hashtag <small>(without #, e.g. Halesowen)</small></label><input id="hashtag" name="hashtag">
+   <label>Imprint address <small>(the law requires every post to say who promoted it)</small></label>
+   <label class="check"><input type="radio" name="imprint_choice" value="hq" checked> <span>Use the party's address: <span id="hqaddr"></span></span></label>
+   <label class="check"><input type="radio" name="imprint_choice" value="own"> We've been given a different address</label>
+   <input id="own_address" aria-label="Your imprint address" placeholder="Your imprint address" hidden>
+   <p class="hint">Your imprint will read: <b id="imprint_preview">Promoted by …</b></p>
+  </fieldset>
+
+  <fieldset>
+   <legend>Local touches <small class="hint">(optional, used for branded kits and local posts)</small></legend>
+   <label for="flag">A flag or emblem for your area <small>(e.g. the Black Country flag, a county flag)</small></label><input id="flag" name="flag">
+   <div class="row">
+    <div><label for="mp">Your MP</label><input id="mp" name="mp"></div>
+    <div><label for="council">Your council(s)</label><input id="council" name="council"></div>
+   </div>
+   <label for="issues">Local issues people raise with you</label><textarea id="issues" name="issues" rows="3"></textarea>
+   <label for="local_line">A line to add to every post <small>(e.g. "Restore Britain Yourtown: standing in every ward in May.")</small></label><input id="local_line" name="local_line">
+   <div class="row">
+    <div><label for="midday">Daily post time</label><input id="midday" name="midday" value="12:15"></div>
+    <div><label for="evening">Evening pledge-card time</label><input id="evening" name="evening" value="17:45"></div>
+   </div>
+   <div class="row">
+    <div><label for="evenings">Evening pledge cards</label><select id="evenings" name="evenings"><option value="true">Yes, post them</option><option value="false">No, daily posts only</option></select></div>
+    <div><label for="skip_dates">Days to skip <small>(comma-separated)</small></label><input id="skip_dates" name="skip_dates" value="2026-12-25"></div>
+   </div>
+   <label for="notes">Anything else?</label><textarea id="notes" name="notes" rows="2"></textarea>
+  </fieldset>
+
+  <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+  <label class="check" style="margin-top:1.2rem"><input type="checkbox" id="consent"> <span>I agree to Restore Britain Stafford keeping these details to make our kit and help our branch. See the <a href="privacy.html#signup">privacy policy</a>.</span></label>
+  <div class="warn" style="margin-top:.6rem"><b>Never put your Facebook password or Page key in this form</b>, or send them to anyone, including us.</div>
+  <button id="send" type="submit">Save my branch's details</button>
+  <div id="result" class="out" aria-live="polite"></div>
+ </form>
+</section>
+
+<section>
+ <h2><span class="n">2</span>Then choose how you'll post</h2>
+ <div class="cards">
+  <div class="card"><h3>By hand</h3><p>Download your kit and post each day yourself. Five minutes a day.</p><a class="btn ghost" href="posting.html">Posting by hand</a></div>
+  <div class="card"><h3>Automatically</h3><p>Your Page posts the kit by itself and keeps two weeks scheduled. About 45 minutes to set up, once.</p><a class="btn ghost" href="autopost.html">Automatic posting</a></div>
+  <div class="card"><h3>Set up with us</h3><p>Not confident with computers? Tick "set up with us" above and Restore Britain Stafford will get in touch.</p><a class="btn ghost" href="#signup">Back to the form</a></div>
+ </div>
+</section>
+
+<section>
+ <h2>The rules, in short</h2>
+ <ul>
+  <li><b>Every post needs your imprint.</b> It's the law (Elections Act 2022), even for unpaid posts.</li>
+  <li><b>Never change a number or a source on a graphic.</b> If something looks out of date, ask before posting it.</li>
+  <li><b>Don't post the kit word for word.</b> Add a local line, and mix in your own photos and news. See <a href="posting.html#own-words">why</a>.</li>
+  <li><b>Never share your Facebook password or Page key</b> with anyone. Nobody from Restore Britain or Facebook will ask for them.</li>
+ </ul>
+ <p>Questions, or a figure that looks wrong? Message the Restore Britain Stafford Facebook Page. We'll check it and update every kit.</p>
 </section>
 
 <footer>Made by Restore Britain Stafford for Restore Britain branches. <a href="privacy.html">Privacy policy</a>.</footer>
 </main>
+<script src="site.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const PRIV = new URL("privacy.html", location.href).href;
-$("privurl").textContent = PRIV;
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function copyBtn(text, label){ const b=document.createElement("button"); b.className="ghost"; b.textContent=label||"Copy";
-  b.onclick=()=>{navigator.clipboard.writeText(text); b.textContent="Copied"; setTimeout(()=>b.textContent=label||"Copy",1500)}; return b; }
-$("getkey").onclick = async () => {
-  const out=$("keyout"); out.innerHTML="Working&hellip;";
-  const id=$("appid").value.trim(), sec=$("secret").value.trim(), ut=$("utok").value.trim();
-  if(!id||!sec||!ut){ out.innerHTML='<p class="err">Fill in all three boxes first.</p>'; return; }
-  try{
-    const g = "https://graph.facebook.com/v24.0/";
-    let r = await fetch(g+"oauth/access_token?"+new URLSearchParams({grant_type:"fb_exchange_token",client_id:id,client_secret:sec,fb_exchange_token:ut}));
-    let j = await r.json(); if(j.error) throw new Error(j.error.message);
-    r = await fetch(g+"me/accounts?"+new URLSearchParams({fields:"name,id,access_token,tasks",access_token:j.access_token}));
-    j = await r.json(); if(j.error) throw new Error(j.error.message);
-    if(!j.data||!j.data.length) throw new Error("No Pages found. In step 4, make sure you ticked your Page when approving, and that your account is an admin of it.");
-    out.innerHTML="<p>Copy the ID and key for <b>your branch's Page</b> into step 5:</p>";
-    for(const p of j.data){
-      const d=document.createElement("div"); d.className="page";
-      d.innerHTML=`<b>${esc(p.name)}</b><br>Page ID: <code>${esc(p.id)}</code> `;
-      d.appendChild(copyBtn(p.id,"Copy Page ID")); d.appendChild(document.createTextNode(" "));
-      d.appendChild(copyBtn(p.access_token,"Copy Page key"));
-      if(!(p.tasks||[]).includes("CREATE_CONTENT")) d.insertAdjacentHTML("beforeend",'<p class="err">This account can\'t post to this Page. Use an admin account.</p>');
-      out.appendChild(d);
-    }
-    $("secret").value=""; $("utok").value="";
-  }catch(e){ out.innerHTML='<p class="err">Facebook said: '+esc(e.message)+'</p><p>Check the App ID and secret, and generate a fresh token (they expire after about an hour).</p>'; }
-};
-$("mkcfg").onclick = () => {
-  const out=$("cfgout"), branch=$("branch").value.trim(), addr=$("addr").value.trim();
-  if(!branch||!addr){ out.innerHTML='<p class="err">The branch name and imprint address are required: the law requires an imprint on every post.</p>'; return; }
-  const cfg = {
-    enabled: true,
-    kit: Number($("kit").value),
-    branch_name: branch,
-    hashtag: $("tag").value.trim().replace(/^#/,""),
-    imprint: `Promoted by ${branch} of ${addr}`,
-    local_line: $("local").value.trim(),
-    midday_time: $("mid").value.trim(),
-    evening_time: $("eve").value.trim(),
-    evenings: $("evenings").value === "true",
-    start_date: $("start").value,
-    skip_dates: $("sd").value.split(",").map(s=>s.trim()).filter(Boolean),
-    skip_posts: []
-  };
-  const text = JSON.stringify(cfg, null, 2);
-  out.innerHTML = `<p>Your imprint will read: <b>${esc(cfg.imprint)}</b></p>`;
-  const ta=document.createElement("textarea"); ta.rows=14; ta.value=text; ta.readOnly=true; out.appendChild(ta);
-  out.appendChild(copyBtn(text,"Copy settings"));
-};
+const form = $("form");
+$("hqaddr").textContent = RB.HQ_ADDRESS;
+
+function imprint() {
+  const branch = $("branch").value.trim() || "Restore Britain Yourtown";
+  const own = form.querySelector('input[name="imprint_choice"]:checked').value === "own";
+  const addr = own ? ($("own_address").value.trim() || "…") : RB.HQ_ADDRESS;
+  return `Promoted by ${branch} of ${addr}`;
+}
+function refreshImprint() {
+  $("own_address").hidden = form.querySelector('input[name="imprint_choice"]:checked').value !== "own";
+  $("imprint_preview").textContent = imprint();
+}
+form.addEventListener("input", refreshImprint);
+form.addEventListener("change", refreshImprint);
+
+// Fill the form back in from an earlier visit.
+const saved = RB.load();
+if (saved) {
+  for (const [k, v] of Object.entries(saved)) {
+    const el = form.elements[k];
+    if (!el || k === "help") continue;
+    if (el instanceof RadioNodeList) { for (const r of el) r.checked = r.value === v; } else if (el.type !== "checkbox") el.value = v;
+  }
+  if (Array.isArray(saved.help)) form.querySelectorAll('input[name="help"]').forEach(c => c.checked = saved.help.includes(c.value));
+  if (saved.own_address) $("own_address").value = saved.own_address;
+}
+refreshImprint();
+
+// How many branches use each kit (numbers only: no names are published).
+fetch(RB.API).then(r => r.json()).then(j => {
+  if (!j.ok) return;
+  $("kitbar").innerHTML = Object.entries(j.kits).map(([k, n]) =>
+    `<div>Kit ${k}<b>${n}</b>${n === 1 ? "branch" : "branches"}</div>`).join("");
+}).catch(() => {});
+
+function collect() {
+  const d = {};
+  for (const el of form.elements) {
+    if (!el.name || el.type === "checkbox" || el.type === "radio") continue;
+    d[el.name] = el.value.trim();
+  }
+  d.help = [...form.querySelectorAll('input[name="help"]:checked')].map(c => c.value);
+  d.imprint_choice = form.querySelector('input[name="imprint_choice"]:checked').value;
+  d.own_address = $("own_address").value.trim();
+  d.imprint = imprint();
+  d.hashtag = d.hashtag.replace(/^#/, "");
+  return d;
+}
+
+form.addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const out = $("result"), d = collect();
+  if (!d.branch || !d.area || !d.organiser || !(d.email || d.phone)) {
+    out.innerHTML = '<p class="err">Please fill in the branch name, area, your name, and an email or phone number.</p>'; return;
+  }
+  if (d.imprint_choice === "own" && !d.own_address) { out.innerHTML = '<p class="err">Please type your imprint address, or choose the party\'s address.</p>'; return; }
+  if (!$("consent").checked) { out.innerHTML = '<p class="err">Please tick the box to agree to us keeping these details.</p>'; return; }
+  RB.save(d);
+  const btn = $("send"); btn.disabled = true; out.textContent = "Saving…";
+  try {
+    const r = await fetch(RB.API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ ...d, action: "signup", help: d.help.join("; "), consent: "yes" }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || "Something went wrong.");
+    d.kit = j.kit; d.ref = j.ref; RB.save(d);
+    const steps = [];
+    if (d.help.includes("Kit files to post by hand"))
+      steps.push(`Open the <a href="${RB.DRIVE}" target="_blank" rel="noopener">kit folder on Google Drive</a>, download <b>Kit_${j.kit}</b>, then follow <a href="posting.html">Posting by hand</a>.`);
+    if (d.help.includes("Automatic posting, doing it ourselves"))
+      steps.push(`Follow <a href="autopost.html">Automatic posting</a>. Your settings will already be filled in on this computer.`);
+    if (d.help.some(h => /Branded|banner|Local posts|set up with us|Facebook Page/.test(h)))
+      steps.push(`Restore Britain Stafford will contact you about the rest of what you ticked.`);
+    out.innerHTML = `<div class="ok"><p><b>Saved. Your branch has Kit ${j.kit}.</b> Your reference is <b>${RB.esc(j.ref)}</b>.</p>` +
+      (steps.length ? `<p>Next:</p><ol>${steps.map(s => `<li>${s}</li>`).join("")}</ol>` : "") + `</div>`;
+  } catch (e) {
+    out.innerHTML = `<p class="err">${RB.esc(e.message)}</p><p>Your answers are kept on this computer, so you can try again later, or message the Restore Britain Stafford Facebook Page.</p>`;
+  } finally { btn.disabled = false; }
+});
 </script>
 </body>
 </html>
