@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your branch's own AI assistant</title>
+<link rel="stylesheet" href="site.css">
+<style>
+ .ex{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start;margin:.8rem 0}
+ .ex figure{margin:0}.ex img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+ .ex figcaption{font-size:.9rem;color:#5a6680;margin-top:.35rem}
+ .who{font-weight:700;white-space:nowrap}.ai{color:var(--green)}.you{color:var(--red)}.either{color:var(--blue)}
+ pre{background:var(--navy);color:#fff;padding:.9rem 1rem;border-radius:8px;white-space:pre-wrap;font:.88rem/1.5 ui-monospace,Consolas,monospace}
+ .trip{border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:.6rem .9rem;margin:.6rem 0;background:#fff}
+ .trip b:first-child{display:block;margin-bottom:.15rem}
+ @media (max-width:620px){.ex{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div>
+ <h1>Your branch's own AI assistant</h1>
+ <p>A free pack that lets an AI check stories, make branded cards and Reels, write captions and sources, and schedule them on your Page once you've approved them. It's what Restore Britain Stafford uses every day.</p>
+</div></header>
+<nav><div><a href="./">Start here</a><a href="posting.html">Posting by hand</a><a href="autopost.html">Automatic posting</a><a href="ai-pack.html" aria-current="page">AI assistant</a></div></nav>
+<main>
+
+<section>
+ <h2>What it can make</h2>
+ <div class="ex">
+  <figure><img src="img/examples/card-ls01.jpg" width="540" height="675" alt="A Restore Britain Stafford card: 'You're a guest in this country. Behave yourself.' The words that got PC Luke Smith sacked. Reinstate him."><figcaption><a href="https://www.facebook.com/photo?fbid=122139363644809369" target="_blank" rel="noopener">A quote card</a>, checked against the Met's published findings, with the full document linked in the first comment. Stafford's best post so far: 8,204 people reached, 863 reactions and 34 shares in its first 10 hours.</figcaption></figure>
+  <figure><img src="img/examples/reel-ls16.jpg" width="405" height="720" alt="A vertical video Reel: Henry Bolton speaking, with the Restore Britain Stafford logo, a headline and subtitles that light up word by word."><figcaption><a href="https://www.facebook.com/reel/3471350729830875" target="_blank" rel="noopener">A Reel</a> cut from a longer video down to 82 seconds, with the branch logo, a headline, the imprint, and subtitles that light up as each word is spoken.</figcaption></figure>
+ </div>
+ <ul>
+  <li><b>Cards with your branch's name and constituency outline</b>, and your imprint printed on every one. Nine layouts: a big figure, a pledge, a list, a before-and-after, a quote, a timeline, "they said / then they did", a bill, and a bar chart.</li>
+  <li><b>Reels</b>: any card turned into a moving video, an HQ video branded with your logo and imprint, or clips from a longer talk with word-by-word subtitles.</li>
+  <li><b>Captions in a warm, local voice</b>, ending with a question people can answer, and a <b>source comment</b> with the links, posted under your post once it's live.</li>
+  <li><b>Fact-checking first.</b> It opens the original source for every figure and quote, says what the figure doesn't show, and argues against the post before you approve it.</li>
+  <li><b>154 ready-made national posts</b> to adapt, plus every kit calendar, so it never clashes with your automatic poster.</li>
+  <li><b>Scheduling on your Page</b>, only after you've approved the exact post, and listing what's coming up.</li>
+  <li><b>Your rules.</b> On first use it interviews you about Stafford's rulebook (where each rule came from, keep, change or drop) and saves your answers.</li>
+ </ul>
+ <p><a class="btn" href="downloads/RB_Branch_AI_Pack.zip" download>Download the pack (4 MB)</a> &nbsp;Unzip it and open <code>START_HERE.html</code>.</p>
+</section>
+
+<section>
+ <h2>Which AI tools work</h2>
+ <p>You need an AI that can <b>run programs</b> on a computer, not just chat. The ordinary Grok, ChatGPT or Claude chat can help you write, but can't make the cards or post them.</p>
+ <table>
+  <tr><th>Tool</th><th>Best for</th><th>Notes</th></tr>
+  <tr><td><b>Grok Build</b></td><td>Anyone who already pays for Grok</td><td>Desktop app. Needs Python and Chrome or Edge on your PC (it can install Python for you).</td></tr>
+  <tr><td><b>Grok Bot</b></td><td>Working from your phone, nothing to install</td><td>Runs on its own cloud computer and works by itself, so read the safety notes below. Only on higher Grok plans.</td></tr>
+  <tr><td><b>Claude Code</b></td><td>Anyone with a Claude subscription</td><td>Desktop app or terminal. The pack already makes it ask before anything touches Facebook.</td></tr>
+  <tr><td><b>ChatGPT Codex</b></td><td>Anyone with a ChatGPT subscription</td><td>Desktop app or terminal. Leave it on normal approvals, not "Full access".</td></tr>
+ </table>
+ <p>Plans and prices change often, so check the provider's pricing page before paying for anything. The pack itself is free.</p>
+</section>
+
+<section>
+ <h2 id="which-steps">What an AI can do for you, and what only you can do</h2>
+ <p>An AI can take most of the fiddly work off your hands, including much of the <a href="autopost.html">automatic posting</a> setup. A few steps must stay with you, because they involve your Facebook account or the Page key, which works like a password.</p>
+ <table>
+  <tr><th>Step</th><th>Who</th><th>Notes</th></tr>
+  <tr><td>Fill in the <a href="./#signup">sign-up form</a></td><td class="who you">You</td><td>Five minutes.</td></tr>
+  <tr><td>Make a Facebook <b>Page</b> for the branch</td><td class="who you">You</td><td>A Page, not a Group: apps can't post to Groups.</td></tr>
+  <tr><td>Make the Facebook app, add permissions, publish it</td><td class="who you">You</td><td>The AI can talk you through each screen. Don't give it your Facebook login.</td></tr>
+  <tr><td>Get the Page key with the key tool</td><td class="who you">You</td><td>Never paste the key, the App secret or the temporary token into an AI chat.</td></tr>
+  <tr><td>Make your GitHub copy of the posting robot</td><td class="who ai">AI</td><td>Using GitHub's own command-line tool. You sign in to GitHub yourself when it asks.</td></tr>
+  <tr><td>Add the two secrets in GitHub</td><td class="who you">You</td><td>The AI can open the right page for you; you paste.</td></tr>
+  <tr><td>Fill in the robot's settings (<code>config.json</code>)</td><td class="who ai">AI</td><td>Or paste the settings from step 6 of the guide. Never paste old settings over new ones.</td></tr>
+  <tr><td>Run the check, the preview and the first schedule, and explain any error</td><td class="who ai">AI</td><td>It can read the robot's messages and tell you what to fix.</td></tr>
+  <tr><td>Profile picture and banner</td><td class="who either">AI or us</td><td>Ask Restore Britain Stafford on the sign-up form, or have your AI make them.</td></tr>
+  <tr><td>Local cards, Reels, captions and source comments</td><td class="who ai">AI</td><td>With this pack. You approve every one.</td></tr>
+  <tr><td>Approve each post</td><td class="who you">You</td><td>Always. "Looks good" about something else isn't approval.</td></tr>
+  <tr><td>Reply to comments</td><td class="who you">You</td><td>The AI can suggest wording; you post it.</td></tr>
+ </table>
+ <h3>Let your AI set up the automatic poster</h3>
+ <p>In Claude Code, Codex or Grok Build, paste this, filling in the brackets:</p>
+ <pre>Read https://daemeous.github.io/rb-kits/autopost.html. Help me set up automatic posting for Restore Britain [Town], Kit [number], hashtag [Town].
+1. Check the GitHub command-line tool (gh) is installed; install it if not, then let me sign in myself with "gh auth login".
+2. Create my private copy of Daemeous/rb-kit-autopost-template, named rb-[town]-autopost.
+3. Fill in config.json: enabled true, my kit, branch_name "Restore Britain [Town]", imprint "Promoted by Restore Britain [Town] of Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL", skip 2026-12-25.
+4. Open the secrets page for me. I'll add FB_PAGE_ID and FB_PAGE_TOKEN myself. Never ask me for them.
+5. When I say they're in, run the workflow in "check" mode, then "preview", explain the results, and only run "schedule" when I say so.</pre>
+</section>
+
+<section>
+ <h2>Where people get stuck</h2>
+ <p>Every one of these has happened to a real branch. The robot now spots three of them (a missing key, the key in the wrong box, and the temporary token) and says what to fix in plain English, but it's quicker to avoid them.</p>
+ <div class="trip"><b>A Group, not a Page.</b> Facebook doesn't let apps post to Groups. You need a Page, and you need full control of it. A newer Page's address may look like <code>facebook.com/profile.php?id=…</code>; that's still a Page.</div>
+ <div class="trip"><b>The app wasn't published.</b> While the app says "Development", your posts go out but only you can see them. Stafford lost a week of posts this way. Check it says "Live".</div>
+ <div class="trip"><b>The temporary token instead of the Page key.</b> The Graph API Explorer gives you a temporary token. Paste that into the key tool (step 4) and use what <b>Copy Page key</b> gives you. The temporary one can read your Page's name, so it looks as if it works, but it can't schedule and it dies within hours.</div>
+ <div class="trip"><b>Only one secret, or the key in the wrong one.</b> You need <b>two</b> secrets: <code>FB_PAGE_ID</code> (a number) and <code>FB_PAGE_TOKEN</code> (the long key starting EAA). The name goes in the Name box, the value in the Secret box. Afterwards the secrets page should list both.</div>
+ <div class="trip"><b>The Page ID from the address bar.</b> A Page's ID in its address can differ from the one apps use. Always use the ID the key tool shows.</div>
+ <div class="trip"><b>The pop-up closes straight away.</b> When you click Generate Access Token a second time, Facebook remembers your earlier choice and closes the pop-up. That's normal: the token is already in the box. If your Page isn't in the key tool's list, remove the app under Settings &rarr; Business integrations and generate again, ticking your Page.</div>
+ <div class="trip"><b>Pasting old settings over new ones.</b> Pasting settings into <code>config.json</code> replaces everything in it, including a corrected imprint. If someone else has fixed your settings, change just the line you need.</div>
+ <div class="trip"><b>The imprint.</b> Every branch uses <i>Promoted by Restore Britain [Town] of Suite 4, Millennium House, Gapton Hall Road, Great Yarmouth, NR31 0NL</i>. "Restore Britain" on its own, or "Restore [Town]", is wrong.</div>
+ <div class="trip"><b>The key belongs to whoever made it.</b> If a helper makes the key from their own Facebook account and later leaves your Page, posting stops. Best: make it from the organiser's own account. Otherwise, before the helper leaves, add the organiser to the Facebook app as an admin and make a fresh key from the organiser's account.</div>
+ <div class="trip"><b>Re-choosing Pages can break another branch.</b> If you help more than one branch from one Facebook account, use a separate app for each. Getting a key for one can drop the other Page from an app you share.</div>
+ <div class="trip"><b>Two posts at once.</b> If you have both the automatic poster and an AI assistant, the AI's own posts must go at other times. The pack knows the kit times and checks what's already scheduled.</div>
+</section>
+
+<section>
+ <h2>Keeping it safe with an AI</h2>
+ <ul>
+  <li><b>Nothing goes out without your yes</b> to that exact post, date and time. The pack's instructions say so, and its posting tool only previews until approval is recorded.</li>
+  <li><b>Your Page key stays in a file only you open</b>, outside the pack folder. Never paste it into a chat.</li>
+  <li><b>Never give an AI your Facebook or GitHub password.</b> Sign in yourself when a tool asks.</li>
+  <li><b>Grok Bot works on its own</b>, so check what's scheduled every few days ("list what Facebook has scheduled"), and don't let it use your own logins.</li>
+  <li><b>Check the facts yourself</b> before approving: open the source, find the figure. Any AI can be confidently wrong.</li>
+  <li><b>No member or voter data</b> in the pack or in any AI tool.</li>
+ </ul>
+</section>
+
+<footer>Made by Restore Britain Stafford for Restore Britain branches. <a href="privacy.html">Privacy policy</a>. Constituency outlines contain OS data © Crown copyright and database right 2026.</footer>
+</main>
+</body>
+</html>

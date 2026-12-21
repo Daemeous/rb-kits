@@ -11,14 +11,15 @@
  <h1>Automatic posting for branch kits</h1>
  <p>Set your branch's Facebook Page to post its infographic kit by itself: about 11 posts a week until polling day, each with your hashtag and imprint. Allow about 45 minutes, once. It's free.</p>
 </div></header>
-<nav><div><a href="./">Start here</a><a href="posting.html">Posting by hand</a><a href="autopost.html" aria-current="page">Automatic posting</a></div></nav>
+<nav><div><a href="./">Start here</a><a href="posting.html">Posting by hand</a><a href="autopost.html" aria-current="page">Automatic posting</a><a href="ai-pack.html">AI assistant</a></div></nav>
 <main>
 
 <section>
  <h2>How it works</h2>
  <p>Your branch gets its own small copy of a posting robot on GitHub (a free code-hosting site). Once a day it looks at your kit's calendar and schedules the next two weeks of posts on your Page. You'll see them in Meta Business Suite &rarr; Planner, where you can still edit, move or delete any of them.</p>
  <p>The images and captions come from the central kit, so when new posts are added (or a figure is corrected), your branch picks them up automatically.</p>
- <div class="tip">You need: admin access to your branch's Facebook Page, a computer (not a phone), and your branch's imprint wording and address.</div>
+ <div class="tip">You need: <b>full control of your branch's Facebook Page</b> (a Page, not a Group: Facebook doesn't let apps post to Groups) and a computer, not a phone. Your imprint is filled in for you.</div>
+ <div class="tip"><b>Want help?</b> An AI assistant such as Claude Code, ChatGPT Codex or Grok Build can do steps 2, 6 and 7 for you, and explain any error. <a href="ai-pack.html#which-steps">See which steps</a>, and <a href="ai-pack.html">where people get stuck</a>.</div>
 </section>
 
 <section>
@@ -73,6 +74,8 @@
    <img class="shot narrow" src="img/choose-page.png" width="511" height="337" alt="Choosing Pages: Opt in to current Pages only is selected and just the branch Page is ticked."></li>
   <li>Copy the long token that appears, and paste it below with your App ID and App secret.</li>
  </ol>
+ <div class="warn"><b>This token is not your Page key yet.</b> It's temporary, and Facebook won't let it schedule posts. Paste it below and click <b>Get my Page key</b>, then use the <b>Copy Page key</b> button. That's the one that goes into GitHub.</div>
+ <div class="tip"><b>Did the pop-up close straight away?</b> That's normal if you've done this before: Facebook remembered your choice, and the token is already in the box. If your Page then isn't listed below, remove the app under Facebook Settings &rarr; Business integrations and generate again.</div>
  <div class="tip">This tool runs entirely in your browser and talks only to Facebook. Nothing you type is sent to us or saved anywhere. The temporary token expires within hours; the Page key it gives you doesn't expire.</div>
  <div class="row">
   <div><label for="appid">App ID</label><input id="appid" autocomplete="off"></div>
@@ -91,6 +94,7 @@
   <li>Click <b>New repository secret</b>. Name: <code>FB_PAGE_ID</code>. Secret: your Page ID from step 4. Click <b>Add secret</b>.</li>
   <li>Click it again. Name: <code>FB_PAGE_TOKEN</code>. Secret: the Page key from step 4. Click <b>Add secret</b>.</li>
  </ol>
+ <div class="warn"><b>You need two secrets, not one.</b> Afterwards the page should list both <code>FB_PAGE_ID</code> (a number) and <code>FB_PAGE_TOKEN</code> (the long key starting EAA). Use the Page ID the tool showed in step 4, not the number in your Page's web address.</div>
  <p>Secrets are encrypted: even you can't read them back afterwards, only replace them. Never paste the key anywhere else.</p>
 </section>
 
@@ -116,6 +120,7 @@
  <button id="mkcfg">Make my settings</button>
  <div id="cfgout" class="out"></div>
  <p>Then, on GitHub: open <code>config.json</code> in your repository, click the pencil (Edit), select everything and paste your settings over it, then click <b>Commit changes</b>.</p>
+ <div class="warn"><b>Do this once.</b> Pasting replaces everything in the file. If someone has since corrected your settings (the imprint, for example), change just the line you need rather than pasting your old settings back.</div>
 </section>
 
 <section>
