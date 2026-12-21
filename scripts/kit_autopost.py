@@ -121,6 +121,13 @@ def main():
     a = ap.parse_args()
     c = None if a.check or a.post_now else load_config(a.config)
     page, token = os.environ.get("FB_PAGE_ID"), os.environ.get("FB_PAGE_TOKEN")
+    if page and page.strip().startswith("EAA"):
+        sys.exit("FB_PAGE_ID holds the Page key, not the Page ID. Edit FB_PAGE_ID and put the Page ID "
+                 "(the number shown next to your Page in step 4) in it, then add the key as a separate "
+                 "secret called FB_PAGE_TOKEN. See https://daemeous.github.io/rb-kits/autopost.html step 5.")
+    if token and page and token.strip().isdigit() and not page.strip().isdigit():
+        sys.exit("FB_PAGE_ID and FB_PAGE_TOKEN look swapped round: FB_PAGE_ID should be the number, "
+                 "FB_PAGE_TOKEN the long key starting EAA.")
     missing = [n for n, v in (("FB_PAGE_ID", page), ("FB_PAGE_TOKEN", token)) if not v]
     if missing:
         sys.exit(f"The {' and '.join(missing)} secret{'s' if len(missing) > 1 else ''} "
