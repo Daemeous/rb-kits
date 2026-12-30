@@ -29,7 +29,7 @@ posts not yet queued. To replace posts already waiting on Facebook, add an entry
 - `branches`: names to match against each branch's `config.json`, or `"all"`. Try one branch first.
 - `posts` (optional): only these cards. Leave it out for every card.
 
-Each post is swapped once, in the same slot. Left alone: posts due within 24 hours, branches' own cards, and anything a
+Each post is swapped once, in the same slot (new one queued first, then the old one deleted). Left alone: posts due within 30 minutes, branches' own cards, and anything a
 person has deleted, moved or reworded. A branch opts out with `"central_refresh": false`. Entries can stay in the file.
 After changing the robot, run `python scripts/test_refresh.py`.
 
