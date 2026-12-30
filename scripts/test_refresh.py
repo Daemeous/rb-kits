@@ -1,8 +1,10 @@
 """Checks the queue refresh in kit_autopost.py against a pretend Facebook. Run: python scripts/test_refresh.py"""
-import contextlib, datetime as dt, io, json, os, pathlib, sys, tempfile
+import contextlib, datetime as dt, io, json, os, pathlib, shutil, sys, tempfile
 HERE = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 import kit_autopost as k
 
+KITS = pathlib.Path(tempfile.mkdtemp()) / "kits"            # a copy, so central.json and captions can be changed
+shutil.copytree(HERE.parent / "kits" / "Kit_1", KITS / "Kit_1"); shutil.copytree(HERE.parent / "kits" / "Images", KITS / "Images")
 IMP = "Promoted by Test Branch of 1 Test Street"
 OLD = "2020-01-01T00:00:00+00:00"
 
@@ -29,19 +31,21 @@ class FB:
         s.n += 1; s.posts[str(s.n)] = (int(when.timestamp()), text); return {"id": str(s.n)}
 
 
-def world(refresh=True):
+def world(refresh=True, legacy=True, **extra):
     d = pathlib.Path(tempfile.mkdtemp()); fb = FB(); k.graph, k.upload, k.time.sleep = fb.graph, fb.upload, lambda _: None
     os.environ.update(FB_PAGE_ID="1", FB_PAGE_TOKEN="t")
-    c = {"enabled": True, "kit": 1, "hashtag": "Test", "imprint": IMP, "midday_time": "12:15", "evening_time": "17:45"}
+    c = {"enabled": True, "kit": 1, "hashtag": "Test", "imprint": IMP, "midday_time": "12:15", "evening_time": "17:45", "branch_name": "Restore Britain Testford", **extra}
     (d / "config.json").write_text(json.dumps(c)); run(d); first = json.loads((d / "state.json").read_text())
-    for v in first.values(): v["at"] = OLD
+    for v in first.values():
+        v["at"] = OLD
+        if legacy: v.pop("caption"); v.pop("image")
     (d / "state.json").write_text(json.dumps(first))
     if refresh: (d / "config.json").write_text(json.dumps({**c, "refresh_queued_before": "2026-12-30 16:00"}))
     return d, fb, first
 
 
 def run(d, *extra):
-    sys.argv = ["x", "--kits", str(HERE.parent / "kits"), "--config", str(d / "config.json"), "--state", str(d / "state.json"), *extra]
+    sys.argv = ["x", "--kits", str(KITS), "--config", str(d / "config.json"), "--state", str(d / "state.json"), *extra]
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         try: k.main(); code = 0
@@ -70,3 +74,24 @@ assert s[f[3]]["fb_id"] != a[f[3]]["fb_id"]; print("ok  deleted, moved and rewor
 d, fb, a = world(); t = times(fb); fb.fail_upload = 4; _, o, s = run(d); assert len(fb.posts) == len(t) - 1 and len(s) == len(a) - 1; run(d); assert times(fb) == t; print("ok  Facebook limit part-way: next run fills the gap, no doubles")
 d, fb, a = world(); fb.sticky = True; code, o, s = run(d); assert code == 1 and s == a and len(fb.posts) == len(a); print("ok  stops if Facebook won't delete")
 d, fb, a = world(); fb.no_read = True; _, o, s = run(d); assert s == a and "Refresh skipped" in o; print("ok  can't read the queue: nothing touched")
+
+
+# ---- central.json
+def central(text):
+    (KITS.parent / "central.json").write_text(text if isinstance(text, str) else json.dumps({"refreshes": text}))
+def swapped(a, s): return [x for x in sorted(a) if s[x]["fb_id"] != a[x]["fb_id"]]
+E = {"why": "test", "queued_before": "2026-12-30 16:00"}
+central([{**E, "branches": ["testford"]}]); d, fb, a = world(False); t = times(fb); _, o, s = run(d); assert swapped(a, s) == far(a, d) and times(fb) == t; print("ok  central: named branch swapped")
+now = dict(fb.posts); run(d); assert fb.posts == now; print("ok  central: only once")
+central([{**E, "branches": ["Elsewhere"]}]); d, fb, a = world(False); _, o, s = run(d); assert s == a; print("ok  central: other branches untouched")
+central([{**E, "branches": "all"}]); d, fb, a = world(False); _, o, s = run(d); assert swapped(a, s) == far(a, d); print("ok  central: all branches")
+d, fb, a = world(False, central_refresh=False); _, o, s = run(d); assert s == a; print("ok  central: branch can opt out")
+one = a[far(a, d)[0]]["post_id"]; central([{**E, "branches": "all", "posts": [one]}]); d, fb, a = world(False); _, o, s = run(d); assert swapped(a, s) and all(a[x]["post_id"] == one for x in swapped(a, s)); print("ok  central: chosen posts only")
+central([{**E, "branches": "all"}]); d, fb, a = world(False); (d / "images").mkdir(); mine = far(a, d)[0]; shutil.copy(KITS / "Images" / f"{a[mine]['post_id']}.png", d / "images"); _, o, s = run(d); assert mine not in swapped(a, s) and len(swapped(a, s)) > 5; print("ok  central: a branch's own cards left alone")
+for bad in ("{oops", "[]", [{"why": "x"}, 5, {**E, "branches": "all", "queued_before": "soon"}, {**E, "branches": "testford"}, {**E, "branches": [""]}]):
+    central(bad); d, fb, a = world(False); code, o, s = run(d); assert code == 0 and s == a, o
+print("ok  central: mistakes in the file never stop posting")
+central([{**E, "branches": "all"}]); d, fb, a = world(False, legacy=False); _, o, s = run(d); assert s == a and "already up to date" in o; print("ok  unchanged cards aren't swapped for nothing")
+d, fb, a = world(False, legacy=False); f = far(a, d); pid = a[f[0]]["post_id"]; cap = KITS / "Kit_1" / "captions" / f"{pid}.txt"; old = cap.read_bytes()
+cap.write_text("Corrected figure.\n\n#YOURTOWN #X\n\n[Promoted by YOU]", encoding="utf-8"); j = a[f[1]]["fb_id"]; fb.posts[j] = (fb.posts[j][0], "My own words"); _, o, s = run(d); cap.write_bytes(old)
+assert f[0] in swapped(a, s) and any("Corrected figure" in m for _, m in fb.posts.values()) and fb.posts[j][1] == "My own words"; print("ok  corrected captions go out, hand-edited ones are kept")

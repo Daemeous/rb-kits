@@ -16,6 +16,23 @@ Made by Restore Britain Stafford. Questions or a figure that looks wrong: messag
 
 Maintainers: rebuild with `tools/build_kits.py`, then `python publish_kits.py` here, commit and push.
 
+## Central refresh: updating posts branches have already queued
+
+New images, captions and robot changes here reach every branch on its next daily run (about 06:17 UTC), but only for
+posts not yet queued. To replace posts already waiting on Facebook, add an entry to `central.json`:
+
+```json
+{"why": "Shown in the branch's log", "queued_before": "2026-12-30 16:00", "branches": ["Sutton Coldfield"], "posts": ["P01-02"]}
+```
+
+- `queued_before`: just after the corrected cards were pushed. Anything queued earlier counts as old.
+- `branches`: names to match against each branch's `config.json`, or `"all"`. Try one branch first.
+- `posts` (optional): only these cards. Leave it out for every card.
+
+Each post is swapped once, in the same slot. Left alone: posts due within 24 hours, branches' own cards, and anything a
+person has deleted, moved or reworded. A branch opts out with `"central_refresh": false`. Entries can stay in the file.
+After changing the robot, run `python scripts/test_refresh.py`.
+
 ## X posting for branches without a computer
 
 `apps-script/x-connect.gs.txt` is a standalone Apps Script web app: a branch opens it on a phone, authorises

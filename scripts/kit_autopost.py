@@ -22,6 +22,8 @@ Refresh (off unless a branch asks): "refresh_queued_before": "2026-12-30 16:00" 
 were queued on Facebook before that time for the current image, one at a time (delete, check it's gone, upload).
 Posts due within 24 hours, and any a person has deleted, moved or reworded, are left alone. The new copy is
 recorded with a later time, so each post is only ever swapped once and the setting can stay in place.
+Stafford can ask for the same thing centrally, for some branches or all, in central.json at the top of rb-kits
+(see its README). That only touches posts using the kit's own images; "central_refresh": false opts a branch out.
 
 Credentials (GitHub secrets, never in the repo): FB_PAGE_ID, FB_PAGE_TOKEN.
 
@@ -293,30 +295,74 @@ def fb_queue(page, token):
         if not after: return out
 
 
-def refresh_plan(c, page, token, done, slot_list):
-    """The slots whose queued post should be swapped for the current image. See "Refresh" at the top."""
-    if not c.get("refresh_queued_before"): return set()
-    cutoff = dt.datetime.fromisoformat(c["refresh_queued_before"])
-    if not cutoff.tzinfo: cutoff = cutoff.replace(tzinfo=LONDON)
+def squash(t):
+    return " ".join(t.split())
+
+
+def mark(data):
+    """Short fingerprint, kept in the state file so a later run can tell whether a caption or image has changed."""
+    return hashlib.sha256(squash(data).encode() if isinstance(data, str) else data).hexdigest()[:16]
+
+
+def cutoff(text):
+    t = dt.datetime.fromisoformat(text)
+    return t if t.tzinfo else t.replace(tzinfo=LONDON)
+
+
+def central_refreshes(c, kits):
+    """Refreshes in rb-kits/central.json meant for this branch, as (queued before, post ids or None for every post).
+    A mistake in that file must never stop a branch posting, so a bad entry is reported and ignored."""
+    f = pathlib.Path(kits).resolve().parent / "central.json"
+    if c.get("central_refresh") is False or not f.exists(): return []
+    plain = lambda t: re.sub(r"[^a-z0-9]", "", str(t).lower())
+    me, out = [plain(c.get(k, "")) for k in ("branch_name", "hashtag", "imprint")], []
+    try:
+        entries = json.loads(f.read_text(encoding="utf-8")).get("refreshes", [])
+    except (ValueError, AttributeError) as e:
+        print(f"central.json ignored: {e}"); return []
+    for e in entries:
+        try:
+            who = e["branches"]
+            if who != "all" and not (isinstance(who, list) and any(plain(w) and plain(w) in m for w in who for m in me)): continue
+            out.append((cutoff(e["queued_before"]), set(e["posts"]) if e.get("posts") else None))
+            print(f"Central refresh from Stafford: {e.get('why', 'updated cards')}")
+        except (KeyError, TypeError, ValueError, AttributeError) as x:
+            print(f"central.json: ignored a bad entry ({x!r})")
+    return out
+
+
+def refresh_plan(c, page, token, done, slot_list, kits):
+    """The slots whose queued post should be swapped for the current version. See "Refresh" at the top."""
+    own_cut = cutoff(c["refresh_queued_before"]) if c.get("refresh_queued_before") else None
+    central = central_refreshes(c, kits)
+    if not own_cut and not central: return set()
+    kit_images = pathlib.Path(kits) / "Images"
     tomorrow = dt.datetime.now(LONDON) + dt.timedelta(hours=24)   # if an upload fails, the next daily run can refill it
-    old = [(s, dt.datetime.fromisoformat(f"{s[1]} {s[2]}").replace(tzinfo=LONDON)) for s in slot_list
-           if s[0] in done and dt.datetime.fromisoformat(done[s[0]]["at"]) < cutoff]
-    old = [(s, when) for s, when in old if when > tomorrow]
+    old = []
+    for s in slot_list:
+        key, date, at, pid, img = s[:5]
+        when = dt.datetime.fromisoformat(f"{date} {at}").replace(tzinfo=LONDON)
+        if key not in done or when <= tomorrow: continue
+        cuts = [own_cut] if own_cut else []
+        if img.parent == kit_images: cuts += [t for t, posts in central if posts is None or pid in posts]
+        if any(dt.datetime.fromisoformat(done[key]["at"]) < t for t in cuts): old.append((s, when))
     if not old: return set()
     try:
         queue = fb_queue(page, token)
     except RuntimeError as e:
         print(f"Refresh skipped: couldn't read the Facebook queue ({e})."); return set()
-    plan, squash = set(), lambda t: " ".join(t.split())
+    plan = set()
     for (key, _, _, pid, img, text, _), when in old:
-        ts, message = queue.get(str(done[key].get("fb_id")), (None, ""))
+        was = done[key]
+        ts, message = queue.get(str(was.get("fb_id")), (None, ""))
         if ts is None: why = "it's no longer in the queue"
         elif ts != int(when.timestamp()): why = "its time was changed"
-        elif done[key]["post_id"] != pid: why = "the calendar now has a different post here"
-        elif squash(message) != squash(text): why = "its caption was changed"
+        elif was["post_id"] != pid: why = "the calendar now has a different post here"
+        elif mark(message) != was.get("caption", mark(text)): why = "its caption was changed"
         elif not img.exists(): why = "there's no image to replace it with"
+        elif was.get("image") == mark(img.read_bytes()) and was.get("caption") == mark(text): why = "it's already up to date"
         else: plan.add(key); continue
-        print(f"refresh: leaving {key} {done[key]['post_id']} alone, {why}")
+        print(f"refresh: leaving {key} {was['post_id']} alone, {why}")
     return plan
 
 
@@ -424,14 +470,14 @@ def main():
     soon = dt.datetime.now(LONDON) + dt.timedelta(minutes=15)
     n = 0
     slot_list = wanted(c, pathlib.Path(a.kits), own, days=a.days)
-    refresh = refresh_plan(c, page, token, done, slot_list)
+    refresh = refresh_plan(c, page, token, done, slot_list, a.kits)
     for key, date, at, pid, img, text, _ in slot_list:
         when = dt.datetime.fromisoformat(f"{date} {at}").replace(tzinfo=LONDON)
         if (key in done and key not in refresh) or when < soon:
             continue
         if key in refresh:
             if a.dry_run:
-                print(f"would refresh {when:%a %d %b %H:%M} {pid} (same post, current image)\n"); continue
+                print(f"would refresh {when:%a %d %b %H:%M} {pid} (same post, current version)\n"); continue
             try:
                 unqueue(done[key]["fb_id"], token)
             except RuntimeError as e:
@@ -449,7 +495,8 @@ def main():
             if "code 4)" in str(e) or "code 32)" in str(e) or "code 368)" in str(e):
                 print("Rate-limited: stopping here. The next run carries on."); break
             sys.exit(1)
-        done[key] = {"post_id": pid, "fb_id": res.get("id"), "at": dt.datetime.now(LONDON).isoformat()}
+        done[key] = {"post_id": pid, "fb_id": res.get("id"), "at": dt.datetime.now(LONDON).isoformat(),
+                     "caption": mark(text), "image": mark(img.read_bytes())}
         state.write_text(json.dumps(done, indent=1))
         print(f"scheduled {when:%a %d %b %H:%M} {pid}"); n += 1
         time.sleep(3)
