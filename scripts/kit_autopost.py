@@ -18,6 +18,11 @@ Optional extras in a branch's own repo, beside config.json (without them it post
   extra.csv        the branch's own posts: date,time,post_id (each needs an image and a caption as above)
   "swaps" in config.json: {"2026-12-23 midday": "P18-17"} puts a different post in a kit slot
 
+Refresh (off unless a branch asks): "refresh_queued_before": "2026-12-30 16:00" in config.json swaps posts that
+were queued on Facebook before that time for the current image, one at a time (delete, check it's gone, upload).
+Posts due within 24 hours, and any a person has deleted, moved or reworded, are left alone. The new copy is
+recorded with a later time, so each post is only ever swapped once and the setting can stay in place.
+
 Credentials (GitHub secrets, never in the repo): FB_PAGE_ID, FB_PAGE_TOKEN.
 
 X (optional). X has no scheduling, so the workflow runs every hour in the day and each run posts the
@@ -274,6 +279,58 @@ def upload(page, token, img, text, when=None):
     return graph(f"{page}/photos", token, fields, files={"source": (img.name, img.read_bytes())})
 
 
+def fb_queue(page, token):
+    """Everything waiting in the Page's Facebook queue: {photo id: (time, caption)}."""
+    out, after = {}, None
+    while True:
+        q = {"fields": "id,message,scheduled_publish_time", "limit": 100}
+        if after: q["after"] = after
+        res = graph(f"{page}/scheduled_posts", token, q)
+        for x in res.get("data", []):
+            out[str(x["id"]).split("_")[-1]] = (int(x.get("scheduled_publish_time") or 0), x.get("message") or "")
+        paging = res.get("paging", {})
+        after = paging.get("cursors", {}).get("after") if paging.get("next") else None
+        if not after: return out
+
+
+def refresh_plan(c, page, token, done, slot_list):
+    """The slots whose queued post should be swapped for the current image. See "Refresh" at the top."""
+    if not c.get("refresh_queued_before"): return set()
+    cutoff = dt.datetime.fromisoformat(c["refresh_queued_before"])
+    if not cutoff.tzinfo: cutoff = cutoff.replace(tzinfo=LONDON)
+    tomorrow = dt.datetime.now(LONDON) + dt.timedelta(hours=24)   # if an upload fails, the next daily run can refill it
+    old = [(s, dt.datetime.fromisoformat(f"{s[1]} {s[2]}").replace(tzinfo=LONDON)) for s in slot_list
+           if s[0] in done and dt.datetime.fromisoformat(done[s[0]]["at"]) < cutoff]
+    old = [(s, when) for s, when in old if when > tomorrow]
+    if not old: return set()
+    try:
+        queue = fb_queue(page, token)
+    except RuntimeError as e:
+        print(f"Refresh skipped: couldn't read the Facebook queue ({e})."); return set()
+    plan, squash = set(), lambda t: " ".join(t.split())
+    for (key, _, _, pid, img, text, _), when in old:
+        ts, message = queue.get(str(done[key].get("fb_id")), (None, ""))
+        if ts is None: why = "it's no longer in the queue"
+        elif ts != int(when.timestamp()): why = "its time was changed"
+        elif done[key]["post_id"] != pid: why = "the calendar now has a different post here"
+        elif squash(message) != squash(text): why = "its caption was changed"
+        elif not img.exists(): why = "there's no image to replace it with"
+        else: plan.add(key); continue
+        print(f"refresh: leaving {key} {done[key]['post_id']} alone, {why}")
+    return plan
+
+
+def unqueue(fb_id, token):
+    """Delete one queued post and make sure it has gone."""
+    graph(str(fb_id), token, method="DELETE")
+    try:
+        graph(str(fb_id), token, {"fields": "id"})
+    except RuntimeError as e:
+        if "code 100)" in str(e) or "does not exist" in str(e): return
+        raise
+    raise RuntimeError("Facebook still has the old post after deleting it")
+
+
 def slots(c, kits, kd, own, times):
     """Every post as (key, day, time, post id, image, caption), kit and branch extras together, in date order."""
     out, swaps = [], c.get("swaps", {})
@@ -366,10 +423,23 @@ def main():
     end = today + dt.timedelta(days=a.days)
     soon = dt.datetime.now(LONDON) + dt.timedelta(minutes=15)
     n = 0
-    for key, date, at, pid, img, text, _ in wanted(c, pathlib.Path(a.kits), own, days=a.days):
+    slot_list = wanted(c, pathlib.Path(a.kits), own, days=a.days)
+    refresh = refresh_plan(c, page, token, done, slot_list)
+    for key, date, at, pid, img, text, _ in slot_list:
         when = dt.datetime.fromisoformat(f"{date} {at}").replace(tzinfo=LONDON)
-        if key in done or when < soon:
+        if (key in done and key not in refresh) or when < soon:
             continue
+        if key in refresh:
+            if a.dry_run:
+                print(f"would refresh {when:%a %d %b %H:%M} {pid} (same post, current image)\n"); continue
+            try:
+                unqueue(done[key]["fb_id"], token)
+            except RuntimeError as e:
+                print(f"Couldn't remove the old {key} {pid}: {e}. Refresh stopped; everything else is as it was.")
+                sys.exit(1)
+            del done[key]                                      # if the upload below fails, the next run refills this slot
+            state.write_text(json.dumps(done, indent=1))
+            print(f"refresh: removed the old {key} {pid}")
         if a.dry_run:
             print(f"would schedule {when:%a %d %b %H:%M} {pid}\n    " + text.replace("\n", "\n    ") + "\n"); n += 1; continue
         try:
