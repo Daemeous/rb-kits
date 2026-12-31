@@ -96,3 +96,7 @@ central([{**E, "branches": "all"}]); d, fb, a = world(False, legacy=False); _, o
 d, fb, a = world(False, legacy=False); f = far(a, d); pid = a[f[0]]["post_id"]; cap = KITS / "Kit_1" / "captions" / f"{pid}.txt"; old = cap.read_bytes()
 cap.write_text("Corrected figure.\n\n#YOURTOWN #X\n\n[Promoted by YOU]", encoding="utf-8"); j = a[f[1]]["fb_id"]; fb.posts[j] = (fb.posts[j][0], "My own words"); _, o, s = run(d); cap.write_bytes(old)
 assert f[0] in swapped(a, s) and any("Corrected figure" in m for _, m in fb.posts.values()) and fb.posts[j][1] == "My own words"; print("ok  corrected captions go out, hand-edited ones are kept")
+d, fb, a = world(False); f = far(a, d); pid = a[f[0]]["post_id"]; cap = KITS / "Kit_1" / "captions" / f"{pid}.txt"; old = cap.read_bytes()
+(KITS.parent / "old_captions.json").write_text(json.dumps({pid: [old.decode("utf-8")]}), encoding="utf-8"); j = a[f[1]]["fb_id"]; fb.posts[j] = (fb.posts[j][0], "My own words")
+cap.write_text("Corrected figure.\n\n#YOURTOWN #X\n\n[Promoted by YOU]", encoding="utf-8"); _, o, s = run(d); cap.write_bytes(old)
+assert f[0] in swapped(a, s) and any("Corrected figure" in m for _, m in fb.posts.values()) and fb.posts[j][1] == "My own words"; print("ok  older posts: a caption corrected centrally isn't mistaken for a branch's edit")

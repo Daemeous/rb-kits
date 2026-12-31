@@ -331,6 +331,16 @@ def central_refreshes(c, kits):
     return out
 
 
+def known_captions(c, pid, text, kits):
+    """Fingerprints of every caption the kit has given this post. Posts queued before 30 Dec 2026 have none recorded, so
+    without old_captions.json a caption corrected centrally would look as if the branch had reworded it."""
+    try:
+        old = json.loads((pathlib.Path(kits).resolve().parent / "old_captions.json").read_text(encoding="utf-8")).get(pid, [])
+        return {mark(text)} | {mark(caption(t, c, imprint=i)) for t in old for i in (True, False)}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {mark(text)}
+
+
 def refresh_plan(c, page, token, done, slot_list, kits):
     """The slots whose queued post should be swapped for the current version. See "Refresh" at the top."""
     own_cut = cutoff(c["refresh_queued_before"]) if c.get("refresh_queued_before") else None
@@ -358,7 +368,7 @@ def refresh_plan(c, page, token, done, slot_list, kits):
         if ts is None: why = "it's no longer in the queue"
         elif ts != int(when.timestamp()): why = "its time was changed"
         elif was["post_id"] != pid: why = "the calendar now has a different post here"
-        elif mark(message) != was.get("caption", mark(text)): why = "its caption was changed"
+        elif mark(message) not in ({was["caption"]} if was.get("caption") else known_captions(c, pid, text, kits)): why = "its caption was changed"
         elif not img.exists(): why = "there's no image to replace it with"
         elif was.get("image") == mark(img.read_bytes()) and was.get("caption") == mark(text): why = "it's already up to date"
         else: plan.add(key); continue
