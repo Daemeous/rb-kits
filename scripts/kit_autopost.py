@@ -25,6 +25,11 @@ recorded with a later time, so each post is only ever swapped once and the setti
 Stafford can ask for the same thing centrally, for some branches or all, in central.json at the top of rb-kits
 (see its README). That only touches posts using the kit's own images; "central_refresh": false opts a branch out.
 
+Reels (off unless a branch asks): "reels": true in config.json also schedules one video reel a day, at "reels_time"
+(default 19:00), up to a week ahead, until every reel in rb-kits/reels.json has been used once. Each branch gets its
+own order. New reels are picked up by themselves. Leave one out by adding its code (like "R2-08") to "skip_posts".
+A problem with a reel never stops the cards, which are scheduled first. Record: state/reels.json.
+
 Credentials (GitHub secrets, never in the repo): FB_PAGE_ID, FB_PAGE_TOKEN.
 
 X (optional). X has no scheduling, so the workflow runs every hour in the day and each run posts the
@@ -448,6 +453,88 @@ def wanted(c, kits, own, days, back=0):
             if first <= dt.date.fromisoformat(s[1]) <= last and s[1] not in skip_dates and s[3] not in skip_posts]
 
 
+# ---------- Reels ----------
+REEL_DAYS = 7          # nearer than the cards, so a reel that goes out of date can be pulled centrally in time
+
+
+def fb_send(req):
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", "replace")
+        if e.code >= 500: raise ConnectionError(f"Facebook error {e.code}") from None      # it may or may not have worked
+        try: err = json.loads(raw).get("error") or {}
+        except ValueError: err = {}
+        raise RuntimeError(f"{err.get('message') or raw[:200]} (code {err.get('code', e.code)})") from None
+
+
+def reel_file(r):
+    with urllib.request.urlopen(r["url"], timeout=300) as f: data = f.read()
+    if hashlib.sha256(data).hexdigest() != r["sha256"]: raise RuntimeError("the video didn't download properly")
+    return data
+
+
+def reel_upload(page, token, r, data, text, when, note):
+    """Queue one video. note(True) is called just before the step that schedules it, so a lost reply can't cause a double."""
+    ts = str(int(when.timestamp()))
+    if r["seconds"] > 89:                                      # Facebook's Reels route stops at 90 seconds
+        b = "rbreel" + secrets.token_hex(8)
+        fields = {"access_token": token, "description": text, "published": "false", "scheduled_publish_time": ts}
+        body = b"".join(f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in fields.items())
+        body += f'--{b}\r\nContent-Disposition: form-data; name="source"; filename="reel.mp4"\r\nContent-Type: video/mp4\r\n\r\n'.encode() + data + f"\r\n--{b}--\r\n".encode()
+        note(True)
+        return fb_send(urllib.request.Request(f"https://graph-video.facebook.com/{V}/{page}/videos", data=body,
+                                              headers={"Content-Type": f"multipart/form-data; boundary={b}"}))["id"]
+    post = lambda **q: fb_send(urllib.request.Request(f"https://graph.facebook.com/{V}/{page}/video_reels",
+                                                      data=urllib.parse.urlencode(dict(q, access_token=token)).encode()))
+    s = post(upload_phase="start")
+    fb_send(urllib.request.Request(s["upload_url"], data=data, headers={"Authorization": f"OAuth {token}", "offset": "0",
+                                   "file_size": str(len(data)), "Content-Type": "application/octet-stream"}))
+    note(True)
+    post(upload_phase="finish", video_id=s["video_id"], video_state="SCHEDULED", scheduled_publish_time=ts, description=text)
+    return s["video_id"]
+
+
+def run_reels(a, c, page, token):
+    """Give each free day in the coming week the branch's next unused reel. Returns a problem to report, or None."""
+    f = pathlib.Path(a.kits).resolve().parent / "reels.json"
+    at = str(c.get("reels_time") or "19:00")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", at): return '"reels_time" in config.json must look like "19:00"'
+    state = pathlib.Path(a.state).with_name("reels.json")
+    done = json.loads(state.read_text()) if state.exists() and state.read_text().strip() else {}
+    save = lambda: state.write_text(json.dumps(done, indent=1))
+    skip, used = set(c.get("skip_posts", [])), {v["reel"] for v in done.values()}
+    todo = [r for r in json.loads(f.read_text(encoding="utf-8"))["reels"] if r.get("auto") and r["id"] not in skip | used]
+    order = lambda r: hashlib.sha256(f"{c.get('branch_name')}|{r['id']}".encode()).hexdigest()
+    todo.sort(key=lambda r: (r.get("use_by") or "9999", order(r)))
+    now, n = dt.datetime.now(LONDON), 0
+    first = max(now.date(), dt.date.fromisoformat(c["start_date"])) if c.get("start_date") else now.date()
+    for i in range(REEL_DAYS + 1):
+        day = (now.date() + dt.timedelta(days=i)); key = day.isoformat()
+        when = dt.datetime.fromisoformat(f"{key} {at}").replace(tzinfo=LONDON)
+        if key in done or day < first or key in c.get("skip_dates", []) or when < now + dt.timedelta(minutes=45): continue
+        todo = [r for r in todo if not r.get("use_by") or key <= r["use_by"]]
+        if not todo: break
+        r = todo.pop(0); text = caption(r["caption"], c)
+        if a.dry_run:
+            print(f"would schedule reel {when:%a %d %b %H:%M} {r['id']} {r['title']}\n    " + text.replace("\n", "\n    ") + "\n"); n += 1; continue
+        def note(on):
+            if on: done[key] = {"reel": r["id"], "unconfirmed": True, "at": now.isoformat()}
+            else: done.pop(key, None)
+            save()
+        try:
+            vid = reel_upload(page, token, r, reel_file(r), text, when, note)
+        except RuntimeError as e:                              # Facebook said no: nothing was queued, so try again next run
+            note(False); return f"Reel {r['id']} for {key} wasn't scheduled: {e}. The next run tries again."
+        except (OSError, KeyError, ValueError) as e:
+            if key in done: return f"Reel {r['id']} for {key}: no clear answer from Facebook ({e!r}). Check the Planner: it may or may not be there."
+            return f"Reel {r['id']} for {key} wasn't scheduled ({e!r}). The next run tries again."
+        done[key] = {"reel": r["id"], "video_id": vid, "at": now.isoformat()}; save()
+        print(f"scheduled reel {when:%a %d %b %H:%M} {r['id']} {r['title']}"); n += 1; time.sleep(3)
+    print(f"{'Would schedule' if a.dry_run else 'Scheduled'} {n} reel(s). {len(todo)} more waiting for later days.")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--kits", required=True); ap.add_argument("--config", required=True)
@@ -537,6 +624,12 @@ def main():
         time.sleep(3)
     if swapped: print(f"Refreshed {swapped} post(s) already queued.")
     print(f"{'Would schedule' if a.dry_run else 'Scheduled'} {n} post(s) between {start} and {end}.")
+    if c.get("reels") is True:
+        try:
+            problem = run_reels(a, c, page, token)
+        except Exception as e:                                 # the cards are safely done by now
+            problem = f"Reels skipped this time ({e!r})."
+        if problem: sys.exit("The cards are fine, but there was a problem with the reels. " + problem)
 
 
 if __name__ == "__main__":

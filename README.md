@@ -15,6 +15,9 @@ Every figure on the graphics has been checked against its original source, print
 Made by Restore Britain Stafford. Questions or a figure that looks wrong: message Restore Britain Stafford.
 
 Reels: the site lists the reel packs from `docs/reels.json`, written by `tools/share_reels.py publish`, which also copies the packs to Google Drive.
+It writes `reels.json` too, for the posting robot (opt-in per branch with `"reels": true`), and uploads the videos to this repo's
+"reels" release. To pull a reel, put `Automatic posting: off` under it in the pack's Captions.txt and publish again: branches stop
+queueing it on their next run (anything already queued, up to 7 days ahead, stays). Test with `python scripts/test_reels.py`.
 
 Maintainers: rebuild with `tools/build_kits.py`, then `python publish_kits.py` here, commit and push.
 

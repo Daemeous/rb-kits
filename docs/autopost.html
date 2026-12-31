@@ -116,6 +116,10 @@
   <div><label for="start">Start date <small>(blank = start straight away)</small></label><input id="start" type="date"></div>
   <div><label for="evenings">Evening pledge cards</label><select id="evenings"><option value="true">Yes, post them</option><option value="false">No, daily posts only</option></select></div>
  </div>
+ <div class="row">
+  <div><label for="reels_on">Video reels, one a day <small>(<a href="#reels">about the reels</a>)</small></label><select id="reels_on"><option value="false">No, just the cards</option><option value="true">Yes, post them</option></select></div>
+  <div><label for="reels_time">Reel time</label><input id="reels_time" value="19:00"></div>
+ </div>
  <label for="sd">Days to skip <small>(optional, comma-separated, e.g. 2026-12-25)</small></label><input id="sd" value="2026-12-25">
  <button id="mkcfg">Make my settings</button>
  <div id="cfgout" class="out"></div>
@@ -132,6 +136,22 @@
   <li>Happy? Run it once more with <b>schedule</b>. Then open Meta Business Suite &rarr; Planner: the next two weeks should be there.</li>
  </ol>
  <p>From then on it runs by itself every morning and keeps two weeks scheduled ahead.</p>
+</section>
+
+<section id="reels">
+ <h2>Add the video reels <small class="hint">(new)</small></h2>
+ <p>The robot can also post one of our <a href="./#reels">short video reels</a> each evening, with a caption, your hashtag and your imprint. <b>It's off unless you switch it on.</b></p>
+ <p>Already set up? On GitHub, open <code>config.json</code>, click the pencil and add these two lines just under <code>"enabled": true,</code>, then click <b>Commit changes</b>:</p>
+ <textarea class="mono" rows="2" readonly>  "reels": true,
+  "reels_time": "19:00",</textarea>
+ <p>Run <b>preview</b> in the Actions tab to read the captions first, then <b>schedule</b>.</p>
+ <ul>
+  <li>Reels are scheduled up to a week ahead. Each one is used once, in your branch's own order, and new ones are added by themselves.</li>
+  <li>When you've had them all, the reels stop until we add more. Your cards carry on.</li>
+  <li>To leave one out, add its code (like <code>"R1-08"</code>, shown in the preview) to <code>"skip_posts"</code>. Two contain a mild swear word: <code>R1-08</code> and <code>R2-11</code>.</li>
+  <li>Reels that need checking before they go out aren't posted automatically. You'll find those on <a href="posting.html#reels">Google Drive</a>.</li>
+  <li>To stop, change <code>"reels"</code> to <code>false</code>. Any already scheduled stay in the Planner until you delete them.</li>
+ </ul>
 </section>
 
 <section>
@@ -201,6 +221,8 @@ $("mkcfg").onclick = () => {
     midday_time: $("mid").value.trim(),
     evening_time: $("eve").value.trim(),
     evenings: $("evenings").value === "true",
+    reels: $("reels_on").value === "true",
+    reels_time: $("reels_time").value.trim() || "19:00",
     start_date: $("start").value,
     skip_dates: $("sd").value.split(",").map(s=>s.trim()).filter(Boolean),
     skip_posts: []
