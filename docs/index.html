@@ -9,7 +9,7 @@
 <body>
 <header><div>
  <h1>Restore Britain branch kits</h1>
- <p>Ready-made, fact-checked infographics for your branch's Facebook Page, from now until polling day on Thursday 6 May 2027. Start here.</p>
+ <p>Ready-made, fact-checked infographics and short video reels for your branch's Facebook Page. Start here.</p>
 </div></header>
 <nav><div><a href="./" aria-current="page">Start here</a><a href="posting.html">Posting by hand</a><a href="autopost.html">Automatic posting</a><a href="x.html">Posting on X</a><a href="ai-pack.html">AI assistant</a></div></nav>
 <main>
@@ -19,6 +19,7 @@
  <ul>
   <li><b>159 finished graphics</b> (1080×1350, for Facebook and X), made from the party's 16 policy papers, the "Our Objectives" pages, the Rape Gang Inquiry and the government's own grooming gangs audit. Every number has been checked against its original source, and the source is printed on the graphic.</li>
   <li><b>A posting calendar</b>: one "meaty" fact or explainer every day around midday, plus four short WE WILL pledge cards a week in the early evening, with a caption for each.</li>
+  <li><b>Short video reels</b> with subtitles and Restore Britain branding, each with a caption. <a href="#reels">See the reels</a>.</li>
   <li><b>Five kits.</b> Each has the same images but its own posting order and caption wording, so branches near each other don't look like copies.</li>
   <li><b>On request:</b> your own branded version (your branch name and imprint on every graphic), a profile picture and banner for your Page, posts about your own area, and automatic posting set up for you.</li>
   <li><b>Your own AI assistant:</b> a free pack that lets Grok, Claude or ChatGPT make and schedule local cards and Reels for you. <a href="ai-pack.html">See what it does</a>.</li>
@@ -114,6 +115,14 @@
  </div>
 </section>
 
+<section id="reels">
+ <h2>Video reels</h2>
+ <p>Short, subtitled clips for Facebook, Instagram and X. They work alongside any kit.</p>
+ <div id="reelpacks"></div>
+ <p>They have no fixed dates, so start whenever you like. Automatic posting doesn't include reels yet, so you'll need to post or schedule these yourself. <a href="posting.html#reels">How to post a reel</a>.</p>
+ <a class="btn" id="reeldrive" target="_blank" rel="noopener">Open the reels on Google Drive</a>
+</section>
+
 <section>
  <h2>The rules, in short</h2>
  <ul>
@@ -129,6 +138,8 @@
 </main>
 <script src="site.js"></script>
 <script>
+RB.reels(document.getElementById("reelpacks"));
+document.getElementById("reeldrive").href = RB.REELS;
 const $ = id => document.getElementById(id);
 const form = $("form");
 

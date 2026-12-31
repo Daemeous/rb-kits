@@ -14,6 +14,8 @@ Ready-made infographics for Restore Britain branches, plus the posting robot tha
 Every figure on the graphics has been checked against its original source, printed on the image.
 Made by Restore Britain Stafford. Questions or a figure that looks wrong: message Restore Britain Stafford.
 
+Reels: the site lists the reel packs from `docs/reels.json`, written by `tools/share_reels.py publish`, which also copies the packs to Google Drive.
+
 Maintainers: rebuild with `tools/build_kits.py`, then `python publish_kits.py` here, commit and push.
 
 ## Central refresh: updating posts branches have already queued

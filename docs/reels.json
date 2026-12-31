@@ -1,0 +1,16 @@
+{
+ "packs": [
+  {
+   "folder": "Pack_1_Who_Runs_Britain",
+   "title": "Who Runs Britain?",
+   "about": "Carl Benjamin and Dan Tubb on the Lords, the BBC and where your vote went",
+   "reels": 8
+  },
+  {
+   "folder": "Pack_2_Restores_First_Year",
+   "title": "Restore's First Year",
+   "about": "Charlie Downes, Harrison Pitt and Lewis Brackpool on how it all started",
+   "reels": 12
+  }
+ ]
+}

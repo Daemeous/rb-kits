@@ -25,6 +25,7 @@
  <table>
   <tr><th>Folder</th><th>What's in it</th></tr>
   <tr><td>Kit 1 to Kit 5</td><td>A <code>posts</code> folder with every image and its caption, numbered in posting order from Monday 14 December (for example <code>001_2026-12-14_midday_P18-16.png</code> and <code>.txt</code>), plus <code>calendar.csv</code>, the same order as a list. <b>Your kit is all you need for day-to-day posting.</b></td></tr>
+  <tr><td>Reel_Packs</td><td>Short video reels with a caption sheet in each pack. They have no dates, so use them whenever you like (<a href="#reels">how</a>).</td></tr>
   <tr><td>Images</td><td>All the finished images, unnumbered. Handy for finding one post quickly.</td></tr>
   <tr><td>Layers</td><td>The same images split into layers, so you can add your own logo or a local photo (see below).</td></tr>
  </table>
@@ -44,6 +45,18 @@
  <div class="warn"><b>The imprint is a legal requirement, not optional.</b> Under the Elections Act 2022, digital campaign material posted by or on behalf of a registered party must show who promoted it. That applies even to unpaid posts. The national images leave the imprint off the graphic so every branch can use them, so make sure it's in the caption every time. Once the election period starts, it's worth also putting it on the graphic using the layers below (or ask us for a branded kit).</div>
  <p>Rows marked <b>REPEAT</b> come round again once the meaty posts have all been used, around late January. Repeating a strong post a couple of months later is fine. Skip any that don't suit your area.</p>
  <div class="tip">You can schedule posts ahead in <a href="https://business.facebook.com/latest/posts" target="_blank" rel="noopener">Meta Business Suite</a> (Create post &rarr; Schedule). A week or two ahead at most, so you can react to the news.</div>
+</section>
+
+<section id="reels">
+ <h2>Post a reel</h2>
+ <div id="reelpacks"></div>
+ <ol>
+  <li>Open the <a id="reeldrive" target="_blank" rel="noopener">reel packs on Google Drive</a>, choose a pack and download a video.</li>
+  <li>Find the caption with the same number in <code>Captions.txt</code>. Put it in your own words and add your local hashtag<span class="mytag"></span>.</li>
+  <li>Keep the credit line from the top of the sheet, and add your imprint<span class="myimprint"></span>. <b>The videos don't carry an imprint</b>, so it must be in the caption.</li>
+  <li>On Facebook, choose <b>Reel</b> and upload the video, or schedule it in Meta Business Suite. If the sheet lists sources, put them in the first comment.</li>
+ </ol>
+ <p>One a day is plenty, and early evening is a good time to try. Check the sheet before posting: a few reels have a note, such as a mild swear word or something to check first.</p>
 </section>
 
 <section id="own-words">
@@ -109,6 +122,8 @@
 <script src="site.js"></script>
 <script>
 document.getElementById("drive").href = RB.DRIVE;
+document.getElementById("reeldrive").href = RB.REELS;
+RB.reels(document.getElementById("reelpacks"));
 const b = RB.load();
 if (b && b.branch) {
   const box = document.getElementById("mybranch");
