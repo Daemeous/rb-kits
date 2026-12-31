@@ -30,7 +30,7 @@
 <section id="signup">
  <h2><span class="n">1</span>Tell us about your branch</h2>
  <p>This takes about 5 minutes. It gives your branch a kit and tells us what you'd like help with. You can come back and send it again if anything changes.</p>
- <form id="form" novalidate>
+ <form id="form" method="post" novalidate>
   <fieldset>
    <legend>About your branch</legend>
    <label for="branch">Branch name <small>(just the town is fine: we add "Restore Britain")</small></label><input id="branch" name="branch" placeholder="Restore Britain Yourtown" required>
@@ -184,7 +184,7 @@ form.addEventListener("submit", async ev => {
   ev.preventDefault();
   const out = $("result"), d = collect();
   if (!d.branch || !d.area || !d.organiser || !(d.email || d.phone)) {
-    out.innerHTML = '<p class="err">Please fill in your branch's town, the area, your name, and an email or phone number.</p>'; return;
+    out.innerHTML = '<p class="err">Please fill in your town, the area, your name, and an email or phone number.</p>'; return;
   }
   if (!$("consent").checked) { out.innerHTML = '<p class="err">Please tick the box to agree to us keeping these details.</p>'; return; }
   RB.save(d);
