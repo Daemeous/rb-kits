@@ -30,6 +30,9 @@ Reels (off unless a branch asks): "reels": true in config.json also schedules on
 own order. New reels are picked up by themselves. Leave one out by adding its code (like "R2-08") to "skip_posts".
 A problem with a reel never stops the cards, which are scheduled first. Record: state/reels.json.
 
+Check-in: after each scheduling run the robot tells Restore Britain Stafford the branch's name and kit number, and
+nothing else, so neighbouring branches aren't given the same kit. "check_in": false in config.json turns it off.
+
 Credentials (GitHub secrets, never in the repo): FB_PAGE_ID, FB_PAGE_TOKEN.
 
 X (optional). X has no scheduling, so the workflow runs every hour in the day and each run posts the
@@ -453,6 +456,21 @@ def wanted(c, kits, own, days, back=0):
             if first <= dt.date.fromisoformat(s[1]) <= last and s[1] not in skip_dates and s[3] not in skip_posts]
 
 
+CHECK_IN = "https://script.google.com/macros/s/AKfycbyWtHj0e0ZYxenpnUdsigDLkJDoXi7Efs5kEkH14ZtsJe_VtvZeilkpxdTPRVDTuFKj/exec"
+
+
+def check_in(c):
+    """Send the branch name and kit number, nothing else. Whatever goes wrong here, posting carries on."""
+    if c.get("check_in") is False: return
+    try:
+        body = json.dumps({"action": "checkin", "branch": str(c.get("branch_name") or "").strip(), "kit": c["kit"]}).encode()
+        req = urllib.request.Request(CHECK_IN, data=body, headers={"Content-Type": "text/plain;charset=utf-8"})
+        with urllib.request.urlopen(req, timeout=20) as r: ok = json.load(r).get("ok")
+        print("Checked in with Stafford (branch name and kit number only)." if ok else "Check-in not accepted; posting isn't affected.")
+    except Exception:
+        print("Couldn't check in this time; posting isn't affected.")
+
+
 # ---------- Reels ----------
 REEL_DAYS = 7          # nearer than the cards, so a reel that goes out of date can be pulled centrally in time
 
@@ -624,6 +642,7 @@ def main():
         time.sleep(3)
     if swapped: print(f"Refreshed {swapped} post(s) already queued.")
     print(f"{'Would schedule' if a.dry_run else 'Scheduled'} {n} post(s) between {start} and {end}.")
+    if not a.dry_run: check_in(c)
     if c.get("reels") is True:
         try:
             problem = run_reels(a, c, page, token)

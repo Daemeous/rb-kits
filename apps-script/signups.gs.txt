@@ -2,6 +2,7 @@
  * Restore Britain branch kit sign-ups.
  * Saves each branch's answers from https://daemeous.github.io/rb-kits/ to this Sheet,
  * gives the branch a kit, and emails the Sheet's owner.
+ * Posting robots check in once a day with their branch name and kit number only (tab "Robots").
  * Public reads return only how many branches use each kit: never names or contact details.
  */
 const TAB = 'Signups';
@@ -17,6 +18,7 @@ const COLS = [
   ['evening', 'Evening time'], ['evenings', 'Evening cards'], ['skip_dates', 'Days to skip'],
   ['notes', 'Notes'], ['consent', 'Consent']
 ];
+const ROBOT_TAB = 'Robots', ROBOT_DAYS = 21, ROBOT_MAX = 300;   // a robot silent for 3 weeks stops counting
 const ACTIVE = s => !/withdrawn|replaced/i.test(String(s));
 
 function sheet_() {
@@ -38,7 +40,11 @@ function sheet_() {
   return sh;
 }
 
-function rowOf_(o) { return COLS.map(c => (o[c[0]] === undefined ? '' : o[c[0]])); }
+/** Text from outside must never run as a formula (and phone numbers keep their +). */
+function safe_(v) { return typeof v === 'string' && /^[=+\-@]/.test(v) ? "'" + v : v; }
+function rowOf_(o) { return COLS.map(c => (o[c[0]] === undefined ? '' : safe_(o[c[0]]))); }
+/** "Restore Redditch", "Restore Britain Redditch" and "Redditch" are the same branch. */
+function key_(name) { return String(name).toLowerCase().replace(/^\s*restore(\s+britain)?\b/, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
 
 function rows_() {
   const sh = sheet_();
@@ -49,10 +55,24 @@ function rows_() {
   });
 }
 
-/** Latest active row per branch name. */
+/** Robots heard from lately: [{branch, kit}]. */
+function robots_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ROBOT_TAB);
+  const n = sh ? sh.getLastRow() - 1 : 0;
+  if (n < 1) return [];
+  const since = Date.now() - ROBOT_DAYS * 864e5;
+  return sh.getRange(2, 1, n, 4).getValues().filter(r => r[0] && new Date(r[3]).getTime() > since).map(r => ({ branch: r[0], kit: r[1] }));
+}
+
+/** Latest active row per branch name. A robot's kit fills in branches that aren't on the list, and corrects ones we added by hand. */
 function claims_() {
   const latest = {};
-  rows_().forEach(r => { if (r.branch) latest[String(r.branch).toLowerCase().trim()] = r; });
+  rows_().forEach(r => { if (r.branch) latest[key_(r.branch)] = r; });
+  robots_().forEach(r => {
+    const k = key_(r.branch), had = latest[k];
+    if (!had) latest[k] = { branch: r.branch, area: '', status: 'Robot', kit: r.kit };
+    else if (/^added by hand/i.test(had.status)) had.kit = r.kit;
+  });
   return Object.values(latest).filter(r => ACTIVE(r.status) && KITS.indexOf(Number(r.kit)) >= 0);
 }
 
@@ -64,7 +84,7 @@ function counts_(claims) {
 
 /** Fewest branches first; avoid kits used by the named neighbours where possible. */
 function pickKit_(claims, neighbours, self) {
-  const c = counts_(claims.filter(r => String(r.branch).toLowerCase().trim() !== self));
+  const c = counts_(claims.filter(r => key_(r.branch) !== self));
   const words = String(neighbours || '').toLowerCase().split(/[,;\n]+|\band\b/)
     .map(s => s.replace(/restore britain/g, '').trim()).filter(s => s.length > 2);
   const avoid = {};
@@ -89,9 +109,36 @@ function clean_(v, max) {
   return String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max || 300);
 }
 
+/** A posting robot's daily check-in: branch name and kit number, nothing else is kept. */
+function checkin_(d) {
+  const branch = clean_(d.branch, 80), kit = Number(d.kit);
+  if (!key_(branch) || KITS.indexOf(kit) < 0) return out_({ ok: false, error: 'Bad check-in.' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sh = ss.getSheetByName(ROBOT_TAB);
+    if (!sh) {
+      sh = ss.insertSheet(ROBOT_TAB, ss.getNumSheets());
+      sh.getRange(1, 1, 1, 4).setValues([['Branch name', 'Kit', 'First heard from', 'Last heard from']]).setFontWeight('bold');
+      sh.setFrozenRows(1);
+    }
+    const n = sh.getLastRow() - 1, now = new Date();
+    const names = n > 0 ? sh.getRange(2, 1, n, 1).getValues() : [];
+    const i = names.findIndex(r => key_(r[0]) === key_(branch));
+    if (i >= 0) { sh.getRange(i + 2, 2).setValue(kit); sh.getRange(i + 2, 4).setValue(now); }
+    else if (n >= ROBOT_MAX) return out_({ ok: false, error: 'Full.' });
+    else sh.appendRow([safe_(branch), kit, now, now]);
+    return out_({ ok: true });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'Bad request.' }); }
+  if (d.action === 'checkin') return checkin_(d);
   if (d.action !== 'signup') return out_({ ok: false, error: 'Unknown action.' });
   if (d.website) return out_({ ok: true, ref: 'RB-OK', kit: 1 }); // honeypot: quietly ignore bots
 
@@ -110,7 +157,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const sh = sheet_();
-    const self = o.branch.toLowerCase().trim();
+    const self = key_(o.branch);
     const claims = claims_();
     const asked = Number(o.kit_wanted);
     o.kit = KITS.indexOf(asked) >= 0 ? asked : pickKit_(claims, o.neighbours, self);
@@ -121,7 +168,7 @@ function doPost(e) {
     // An earlier sign-up from the same branch is kept for the record but no longer counts.
     const all = rows_();
     all.forEach((r, i) => {
-      if (String(r.branch).toLowerCase().trim() === self && ACTIVE(r.status)) {
+      if (key_(r.branch) === self && ACTIVE(r.status)) {
         sh.getRange(i + 2, COLS.findIndex(c => c[0] === 'status') + 1).setValue('Replaced by ' + o.ref);
       }
     });

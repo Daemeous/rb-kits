@@ -9,10 +9,14 @@ class Reply(io.BytesIO):
     def __enter__(s): return s
     def __exit__(s, *a): pass
 class FB:
-    def __init__(s): s.reels, s.cards, s.n, s.bad, s.lost = [], 0, 0, None, False
+    def __init__(s): s.reels, s.cards, s.n, s.bad, s.lost, s.checks, s.sheet_down = [], 0, 0, None, False, [], False
     def open(s, req, timeout=0):
         if isinstance(req, str): return Reply(b"video")
         u = req.full_url
+        if "script.google" in u:
+            s.checks.append(json.loads(req.data))
+            if s.sheet_down: raise TimeoutError("sheet down")
+            return Reply(b'{"ok":true}')
         if "upload" in u.split("/")[2]: return Reply(b'{"success":true}')
         if "graph-video" in u:
             d = req.data; g = lambda f: d.split(f'name="{f}"\r\n\r\n'.encode())[1].split(b"\r\n--")[0].decode()
@@ -40,6 +44,9 @@ def world(name="Restore Britain Testford", **extra):
     return d, FB()
 k.reel_file = lambda r: b"video"
 d, fb = world(); c, o, s = run(d, fb); assert c == 0 and fb.cards > 10 and not fb.reels and not s; print("ok  off by default")
+assert fb.checks == [{"action": "checkin", "branch": "Restore Britain Testford", "kit": 1}]; print("ok  check-in sends the branch name and kit number only")
+d, fb = world(check_in=False); run(d, fb); assert not fb.checks; d, fb = world(); run(d, fb, "--dry-run"); assert not fb.checks; print("ok  no check-in when switched off or previewing")
+d, fb = world(reels=True); fb.sheet_down = True; c, o, s = run(d, fb); assert c == 0 and fb.cards > 10 and s; print("ok  sheet down: posting carries on")
 d, fb = world(reels=True); c, o, s = run(d, fb, "--dry-run"); assert not fb.reels and not s and "would schedule reel" in o; print("ok  preview changes nothing")
 c, o, s = run(d, fb); assert c == 0, (c, o)
 assert len(s) in (7, 8) and len({v["reel"] for v in s.values()}) == len(s) == len(fb.reels); assert all(IMP in m and "#Testford" in m and "YOURTOWN" not in m and "[Promoted" not in m for _, m, _ in fb.reels)

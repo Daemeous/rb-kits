@@ -2,6 +2,7 @@
 import contextlib, datetime as dt, io, json, os, pathlib, shutil, sys, tempfile
 HERE = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 import kit_autopost as k
+k.check_in = lambda c: None                                  # never tell the real sheet about test branches
 
 KITS = pathlib.Path(tempfile.mkdtemp()) / "kits"            # a copy, so central.json and captions can be changed
 shutil.copytree(HERE.parent / "kits" / "Kit_1", KITS / "Kit_1"); shutil.copytree(HERE.parent / "kits" / "Images", KITS / "Images")
