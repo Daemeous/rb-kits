@@ -6,7 +6,7 @@
  * Public reads return only how many branches use each kit: never names or contact details.
  */
 const TAB = 'Signups';
-const KITS = [1, 2, 3, 4, 5];
+const KITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const COLS = [
   ['received', 'Received'], ['ref', 'Reference'], ['status', 'Status'],
   ['branch', 'Branch name'], ['area', 'Town or area'], ['organiser', 'Organiser'],

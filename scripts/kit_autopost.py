@@ -257,7 +257,7 @@ def load_config(path):
         print('Not switched on yet: "enabled" is false in config.json (see step 6 of the setup page). Nothing posted.')
         sys.exit(0)
     problems = []
-    if c.get("kit") not in (1, 2, 3, 4, 5): problems.append('"kit" must be a number from 1 to 5')
+    if c.get("kit") not in range(1, 11): problems.append('"kit" must be a number from 1 to 10')
     imp = (c.get("imprint") or "").strip()
     if not imp.lower().startswith("promoted by") or "YOUR" in imp or "[" in imp:
         problems.append('"imprint" must be your real imprint line, starting "Promoted by ..." (the law requires it on every post)')

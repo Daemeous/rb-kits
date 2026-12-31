@@ -143,7 +143,7 @@ def approve(a):
             c.setdefault(k, v)
         cfg.write_text(json.dumps(c, indent=2))
     elif not cfg.exists():
-        sys.exit("Say which kit: --kit <1-5>, or --from-repo <owner/repo> to copy a branch robot's settings.")
+        sys.exit("Say which kit: --kit <1-10>, or --from-repo <owner/repo> to copy a branch robot's settings.")
     K.load_config(cfg)  # checks it, exits with a plain message if something's wrong
     m["approved"] = True
     (d / "x.json").write_text(json.dumps(m, indent=1))
