@@ -93,7 +93,7 @@ function pickKit_(claims, neighbours, self) {
     if (words.some(w => hay.indexOf(w) >= 0)) avoid[Number(r.kit)] = true;
   });
   const pool = KITS.filter(k => !avoid[k]);
-  return (pool.length ? pool : KITS).slice().sort((a, b) => c[a] - c[b] || a - b)[0];
+  return (pool.length ? pool : KITS).slice().sort((a, b) => c[a] - c[b] || (a < 6) - (b < 6) || a - b)[0]; // ties: the undated kits first
 }
 
 function out_(o) {

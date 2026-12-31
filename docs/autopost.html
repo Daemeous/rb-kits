@@ -114,7 +114,7 @@
   <div><label for="eve">Evening pledge-card time</label><input id="eve" value="17:45"></div>
  </div>
  <div class="row">
-  <div><label for="start">Start date <small>(blank = start straight away)</small></label><input id="start" type="date"></div>
+  <div><label for="start">Your kit's day one <small>(blank = today)</small></label><input id="start" type="date"></div>
   <div><label for="evenings">Evening pledge cards</label><select id="evenings"><option value="true">Yes, post them</option><option value="false">No, daily posts only</option></select></div>
  </div>
  <div class="row">
@@ -122,6 +122,7 @@
   <div><label for="reels_time">Reel time</label><input id="reels_time" value="19:00"></div>
  </div>
  <label for="sd">Days to skip <small>(optional, comma-separated, e.g. 2026-12-25)</small></label><input id="sd" value="2026-12-25">
+ <p class="hint">Your kit runs from its first post on your day one, so you won't match other branches. <b>Already been posting it by hand?</b> Put the day you posted number 001, and the robot carries on from the right place. If you followed the dates in Kits 1 to 5, put 14 December 2026.</p>
  <button id="mkcfg">Make my settings</button>
  <div id="cfgout" class="out"></div>
  <p>Then, on GitHub: open <code>config.json</code> in your repository, click the pencil (Edit), select everything and paste your settings over it, then click <b>Commit changes</b>.</p>
@@ -213,6 +214,7 @@ $("branch").addEventListener("input", showImp); showImp();
 $("mkcfg").onclick = () => {
   const out=$("cfgout"), branch=RB.branchName($("branch").value);
   if(!branch){ out.innerHTML='<p class="err">The branch name is required: the law requires an imprint on every post.</p>'; return; }
+  const d = new Date(), today = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-");
   const cfg = {
     enabled: true,
     kit: Number($("kit").value),
@@ -225,7 +227,7 @@ $("mkcfg").onclick = () => {
     evenings: $("evenings").value === "true",
     reels: $("reels_on").value === "true",
     reels_time: $("reels_time").value.trim() || "19:00",
-    start_date: $("start").value,
+    day_one: $("start").value || today,
     skip_dates: $("sd").value.split(",").map(s=>s.trim()).filter(Boolean),
     skip_posts: []
   };

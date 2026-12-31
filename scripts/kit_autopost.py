@@ -18,6 +18,11 @@ Optional extras in a branch's own repo, beside config.json (without them it post
   extra.csv        the branch's own posts: date,time,post_id (each needs an image and a caption as above)
   "swaps" in config.json: {"2026-12-23 midday": "P18-17"} puts a different post in a kit slot
 
+Day one: "day_one": "2027-01-20" in config.json runs the kit from its first post on that day instead of on the kit's
+own dates, so branches that start at different times are never on the same post. It stops the day before polling day.
+Without it (every branch set up before 31 Dec 2026) the kit's own dates are used, exactly as before. Once
+posting has begun it's fixed (state/day_one.json), so changing or adding it later does nothing.
+
 Refresh (off unless a branch asks): "refresh_queued_before": "2026-12-30 16:00" in config.json swaps posts that
 were queued on Facebook before that time for the current image, one at a time: the new post is queued first and
 only then is the old one deleted, so a failure never leaves a gap. Posts due within 30 minutes, and any a person has deleted, moved or reworded, are left alone. The new copy is
@@ -419,10 +424,38 @@ def swap(page, token, done, key, img, text, when, save):
     del done[key]["replaces"]; save()
 
 
+POLL = dt.date(2027, 5, 6)
+RETIRED = {"P18-16"}                                           # out of date, so a kit started now leaves it out
+
+
+def settle_day_one(c, state, dry_run):
+    """Once a branch's first kit post is queued its day one is fixed, kept in state/day_one.json. Later changes to config.json,
+    including adding day_one to a branch that started without it, are ignored, so a kit never jumps or repeats itself."""
+    one, state = str(c.get("day_one") or ""), pathlib.Path(state)
+    if one:
+        try: one = dt.date.fromisoformat(one).isoformat()
+        except ValueError: sys.exit('config.json needs fixing:\n  - "day_one" must look like "2027-01-20"')
+    f, done = state.with_name("day_one.json"), {}
+    for name in (state, state.with_name("posted_x.json")):
+        if name.exists() and name.read_text().strip(): done.update(json.loads(name.read_text()))
+    fixed = json.loads(f.read_text())["day_one"] if f.exists() else ""
+    if any(re.fullmatch(r"\d{4}-\d\d-\d\d (midday|evening)", k) for k in done):
+        if one and one != fixed: print('"day_one" in config.json ignored: this branch is already posting, so its kit carries on where it was.')
+        one = fixed
+    elif one and one != fixed and not dry_run:
+        f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps({"day_one": one}))
+    c["day_one"] = one
+
+
 def slots(c, kits, kd, own, times):
     """Every post as (key, day, time, post id, image, caption), kit and branch extras together, in date order."""
     out, swaps = [], c.get("swaps", {})
-    for r in csv.DictReader(open(kd / "calendar.csv", encoding="utf-8")):
+    rows = list(csv.DictReader(open(kd / "calendar.csv", encoding="utf-8")))
+    if c.get("day_one"):                                       # move the whole kit so its first day is the branch's day one
+        shift = dt.date.fromisoformat(c["day_one"]) - dt.date.fromisoformat(rows[0]["date"])
+        for r in rows: r["date"] = (dt.date.fromisoformat(r["date"]) + shift).isoformat()
+        rows = [r for r in rows if r["date"] < POLL.isoformat() and r["post_id"] not in RETIRED]
+    for r in rows:
         if r["slot"] == "evening" and c.get("evenings") is False:
             continue
         key = f"{r['date']} {r['slot']}"
@@ -527,7 +560,7 @@ def run_reels(a, c, page, token):
     order = lambda r: hashlib.sha256(f"{c.get('branch_name')}|{r['id']}".encode()).hexdigest()
     todo.sort(key=lambda r: (r.get("use_by") or "9999", order(r)))
     now, n = dt.datetime.now(LONDON), 0
-    first = max(now.date(), dt.date.fromisoformat(c["start_date"])) if c.get("start_date") else now.date()
+    first = max([now.date()] + [dt.date.fromisoformat(c[k]) for k in ("start_date", "day_one") if c.get(k)])
     for i in range(REEL_DAYS + 1):
         day = (now.date() + dt.timedelta(days=i)); key = day.isoformat()
         when = dt.datetime.fromisoformat(f"{key} {at}").replace(tzinfo=LONDON)
@@ -564,6 +597,7 @@ def main():
     if a.x_check:
         return run_x(a, None, [], None)
     c = None if a.check or a.post_now else load_config(a.config)
+    if c: settle_day_one(c, a.state, a.dry_run)
     if a.x:
         own = pathlib.Path(a.config).resolve().parent
         return run_x(a, c, wanted(c, pathlib.Path(a.kits), own, days=1, back=1), own)

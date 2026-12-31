@@ -135,7 +135,7 @@ def approve(a):
         cfg.write_text(json.dumps(c, indent=2))
     elif a.kit:
         town = m.get("branch") or a.approve
-        c = json.loads(cfg.read_text()) if cfg.exists() else {}
+        c = json.loads(cfg.read_text()) if cfg.exists() else {"day_one": dt.date.today().isoformat()}
         c.update(enabled=True, kit=a.kit, branch_name=f"Restore Britain {town}",
                  hashtag=c.get("hashtag") or re.sub(r"[^A-Za-z0-9]", "", town), imprint=IMPRINT.format(town=town))
         for k, v in {"midday_time": "12:15", "evening_time": "17:45", "evenings": True, "start_date": "",
@@ -162,7 +162,7 @@ def run_branch(d, s, dry_run=False, check=False):
             if check:
                 K.run_x(a, None, [], d)
             else:
-                c = K.load_config(d / "config.json")
+                c = K.load_config(d / "config.json"); K.settle_day_one(c, a.state, dry_run)
                 K.run_x(a, c, K.wanted(c, KITS, d, days=1, back=1), d)
         return True, out.getvalue().strip()
     except SystemExit as e:

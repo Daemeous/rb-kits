@@ -5,7 +5,7 @@ Ready-made infographics for Restore Britain branches, plus the posting robot tha
 **Branches: start here: https://daemeous.github.io/rb-kits/** (sign-up form, posting by hand, automatic posting)
 
 - `kits/Images/`: every finished image (1080×1350)
-- `kits/Kit_1` to `Kit_10`: each kit's calendar and its own caption wording
+- `kits/Kit_1` to `Kit_10`: each kit's calendar and its own caption wording. Kits 6 to 10 have no real dates: day 1 is stored as 1 January 2027, and `day_one` in a branch's settings moves the whole kit
 - `scripts/kit_autopost.py`: the posting script your branch's copy of
   [rb-kit-autopost-template](https://github.com/Daemeous/rb-kit-autopost-template) runs each day
 - `docs/`: the website: `index.html` (start here + sign-up form), `posting.html` (posting by hand), `autopost.html` (automatic posting), `ai-pack.html` (the AI assistant pack, with where people get stuck), `privacy.html`; `docs/downloads/RB_Branch_AI_Pack.zip` is the pack (source: Restore_Britain/output/packs/RB_Branch_AI_Pack)
