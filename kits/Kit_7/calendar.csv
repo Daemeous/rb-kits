@@ -29,7 +29,7 @@ date,day,slot,post_id,weight,repeat,notes
 2027-01-18,Mon,midday,P20-04,meaty,,"Topical: the 9 Dec 2026 Commons vote on the streaming licence fee. If the story has moved on, skip it."
 2027-01-19,Tue,midday,P02-01,meaty,,
 2027-01-19,Tue,evening,P03-02,gravy,,
-2027-01-20,Wed,midday,P08-03,meaty,,
+2027-01-20,Wed,midday,P08-08,meaty,,"Uses 2026/27 income tax rates (Scotland has its own rates). Check nothing has changed before posting, above all from 6 April 2027."
 2027-01-20,Wed,evening,P14-G1,gravy,,
 2027-01-21,Thu,midday,P01-04,meaty,,
 2027-01-22,Fri,midday,P19-02,meaty,,
@@ -133,7 +133,7 @@ date,day,slot,post_id,weight,repeat,notes
 2027-03-25,Thu,midday,P19-04,meaty,REPEAT,
 2027-03-26,Fri,midday,P13-04,meaty,REPEAT,
 2027-03-26,Fri,evening,P18-06,gravy,,
-2027-03-27,Sat,midday,P01-06,meaty,REPEAT,
+2027-03-27,Sat,midday,P01-06,meaty,,
 2027-03-28,Sun,midday,P03-04,meaty,REPEAT,
 2027-03-28,Sun,evening,P07-01,gravy,,
 2027-03-29,Mon,midday,P17-04,meaty,REPEAT,
@@ -169,7 +169,7 @@ date,day,slot,post_id,weight,repeat,notes
 2027-04-17,Sat,midday,P01-08,meaty,REPEAT,
 2027-04-18,Sun,midday,P19-08,meaty,REPEAT,
 2027-04-18,Sun,evening,P13-G1,gravy,,
-2027-04-19,Mon,midday,P08-03,meaty,REPEAT,
+2027-04-19,Mon,midday,P08-03,meaty,,
 2027-04-20,Tue,midday,P12-07,meaty,REPEAT,
 2027-04-20,Tue,evening,P18-13,gravy,,
 2027-04-21,Wed,midday,P05-03,meaty,REPEAT,

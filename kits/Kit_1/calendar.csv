@@ -102,7 +102,7 @@ date,day,slot,post_id,weight,repeat,notes
 2027-02-14,Sun,evening,P19-09,gravy,,
 2027-02-15,Mon,midday,P01-05,meaty,,
 2027-02-15,Mon,evening,P02-03,gravy,,
-2027-02-16,Tue,midday,P08-05,meaty,REPEAT,
+2027-02-16,Tue,midday,P08-08,meaty,,"Uses 2026/27 income tax rates (Scotland has its own rates). Check nothing has changed before posting, above all from 6 April 2027."
 2027-02-17,Wed,midday,P13-04,meaty,REPEAT,
 2027-02-18,Thu,midday,P12-04,meaty,REPEAT,
 2027-02-18,Thu,evening,P19-16,gravy,,
@@ -114,7 +114,7 @@ date,day,slot,post_id,weight,repeat,notes
 2027-02-22,Mon,midday,P12-05,meaty,REPEAT,
 2027-02-22,Mon,evening,P19-13,gravy,,
 2027-02-23,Tue,midday,P14-04,meaty,REPEAT,
-2027-02-24,Wed,midday,P01-02,meaty,REPEAT,
+2027-02-24,Wed,midday,P01-02,meaty,,
 2027-02-25,Thu,midday,P09-01,meaty,REPEAT,
 2027-02-25,Thu,evening,P03-01,gravy,,
 2027-02-26,Fri,midday,P19-05,meaty,REPEAT,
